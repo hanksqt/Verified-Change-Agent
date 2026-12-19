@@ -50,3 +50,16 @@ def test_a_profile_naming_an_unknown_device_fails(root):
     edit_fabric(root, lambda d: d["profiles"]["mini"].append("spine9"))
     with pytest.raises(sot.SotError, match=r"mini.*spine9"):
         sot.load(root)
+
+
+def test_switch_roles_put_spines_first_and_follow_a_profile():
+    fabric = sot.load(REPO).fabric
+    assert sot.switch_roles(fabric) == {
+        "spine1": "spine",
+        "spine2": "spine",
+        "leaf1": "leaf",
+        "leaf2": "leaf",
+        "leaf3": "leaf",
+    }
+    mini = fabric["profiles"]["mini"]
+    assert sot.switch_roles(fabric, mini) == {"spine1": "spine", "leaf1": "leaf", "leaf2": "leaf"}

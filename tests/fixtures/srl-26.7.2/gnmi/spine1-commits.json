@@ -1,0 +1,32 @@
+{
+ "node": "spine1",
+ "pattern": "/system/configuration/commit[id=*]",
+ "updates": [
+  [
+   "/srl_nokia-system:system/srl_nokia-configuration:configuration",
+   {
+    "commit": [
+     {
+      "ended": "2026-12-19T05:21:58.648Z",
+      "id": 1,
+      "name": "default",
+      "started": "2026-12-19T05:21:56.205Z",
+      "status": "complete",
+      "type": "shared",
+      "username": "__internal__"
+     },
+     {
+      "ended": "2026-12-19T05:22:15.194Z",
+      "id": 2,
+      "name": "default",
+      "persist-id": "",
+      "started": "2026-12-19T05:22:06.951Z",
+      "status": "complete",
+      "type": "shared",
+      "username": "root"
+     }
+    ]
+   }
+  ]
+ ]
+}

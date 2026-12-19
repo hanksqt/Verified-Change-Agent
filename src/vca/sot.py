@@ -29,6 +29,25 @@ def load(root: Path) -> Sot:
     return Sot(fabric, baseline)
 
 
+def switch_roles(fabric: dict, members: list[str] | None = None) -> dict[str, str]:
+    """Switch name to "spine" or "leaf", spines first. Underlay links put the spine on side a.
+
+    With members, only underlay links between those devices count (a Containerlab profile).
+    """
+    links = [
+        link
+        for link in fabric["links"]
+        if link["purpose"] == "underlay"
+        and (members is None or {_device(link["a"]), _device(link["b"])} <= set(members))
+    ]
+    roles = dict.fromkeys((_device(link["a"]) for link in links), "spine")
+    return roles | dict.fromkeys((_device(link["b"]) for link in links), "leaf")
+
+
+def _device(endpoint: str) -> str:
+    return endpoint.split(":", 1)[0]
+
+
 def _load(base: Path, name: str) -> dict:
     path = base / f"{name}.yaml"
     try:

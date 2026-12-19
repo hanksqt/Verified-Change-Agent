@@ -1,0 +1,10 @@
+{
+ "node": "leaf1",
+ "pattern": "/system/configuration/last-change",
+ "updates": [
+  [
+   "/srl_nokia-system:system/srl_nokia-configuration:configuration/last-change",
+   "2026-12-19T05:22:16.089Z"
+  ]
+ ]
+}

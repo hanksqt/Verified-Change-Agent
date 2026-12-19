@@ -1,0 +1,5 @@
+{
+ "node": "leaf1",
+ "pattern": "/network-instance[name=mac-*]",
+ "updates": []
+}

@@ -7,7 +7,7 @@ goldens in tests/fixtures/startup/, which were validated on a 26.7.2 node.
 import ipaddress
 import re
 
-from vca.sot import Sot
+from vca.sot import Sot, switch_roles
 
 SAFE_PASSWORD = re.compile(r"^[A-Za-z0-9]+$")
 
@@ -19,9 +19,9 @@ def render_startup(sot: Sot, passwords: dict[str, str]) -> dict[str, str]:
         if not SAFE_PASSWORD.match(passwords.get(user, "")):
             raise ValueError(f"missing or unusable password for user {user}")
     fabric = sot.fabric
-    underlay = [link for link in fabric["links"] if link["purpose"] == "underlay"]
-    spines = _unique(_dev(link["a"]) for link in underlay)
-    leaves = _unique(_dev(link["b"]) for link in underlay)
+    roles = switch_roles(fabric)
+    spines = [name for name, role in roles.items() if role == "spine"]
+    leaves = [name for name, role in roles.items() if role == "leaf"]
     files = {}
     for name in spines + leaves:
         lines = _srl_lines(sot, passwords, name, name in spines, spines, leaves)
@@ -41,10 +41,6 @@ def _ifname(endpoint: str) -> str:
 
 def _addr(prefix: str) -> str:
     return str(ipaddress.IPv4Interface(prefix).ip)
-
-
-def _unique(items) -> list[str]:
-    return list(dict.fromkeys(items))
 
 
 def _srl_lines(

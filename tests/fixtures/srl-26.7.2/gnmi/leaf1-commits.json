@@ -1,0 +1,32 @@
+{
+ "node": "leaf1",
+ "pattern": "/system/configuration/commit[id=*]",
+ "updates": [
+  [
+   "/srl_nokia-system:system/srl_nokia-configuration:configuration",
+   {
+    "commit": [
+     {
+      "ended": "2026-12-19T05:21:58.809Z",
+      "id": 1,
+      "name": "default",
+      "started": "2026-12-19T05:21:56.292Z",
+      "status": "complete",
+      "type": "shared",
+      "username": "__internal__"
+     },
+     {
+      "ended": "2026-12-19T05:22:16.087Z",
+      "id": 2,
+      "name": "default",
+      "persist-id": "",
+      "started": "2026-12-19T05:22:07.608Z",
+      "status": "complete",
+      "type": "shared",
+      "username": "root"
+     }
+    ]
+   }
+  ]
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "request": {
+  "id": 4,
+  "jsonrpc": "2.0",
+  "method": "diff",
+  "params": {
+   "commands": [
+    {
+     "action": "update",
+     "path": "/interface[name=ethernet-1/2]",
+     "value": {
+      "description": "p3-probe"
+     }
+    }
+   ],
+   "output-format": "text"
+  }
+ },
+ "response": {
+  "id": 4,
+  "jsonrpc": "2.0",
+  "result": [
+   "      interface ethernet-1/2 {\n+         description p3-probe\n      }\n"
+  ]
+ }
+}

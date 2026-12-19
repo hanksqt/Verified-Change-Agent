@@ -1,0 +1,5 @@
+{
+ "node": "leaf1",
+ "pattern": "/tunnel-interface[name=vxlan1]/vxlan-interface[index=*]/bridge-table/multicast-destinations/destination[vtep=*][vni=*]",
+ "updates": []
+}

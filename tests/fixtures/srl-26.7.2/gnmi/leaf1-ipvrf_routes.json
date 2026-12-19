@@ -1,0 +1,5 @@
+{
+ "node": "leaf1",
+ "pattern": "/network-instance[name=ipvrf-*]/route-table/ipv4-unicast/route[ipv4-prefix=*][route-type=*][route-owner=*][id=*][origin-network-instance=*]",
+ "updates": []
+}

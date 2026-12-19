@@ -28,8 +28,9 @@ UNDERLAY = [
     if link["purpose"] == "underlay"
     and {link["a"].split(":")[0], link["b"].split(":")[0]} <= set(PROFILE)
 ]
-SPINES = list(dict.fromkeys(link["a"].split(":")[0] for link in UNDERLAY))
-LEAVES = list(dict.fromkeys(link["b"].split(":")[0] for link in UNDERLAY))
+ROLES = sot.switch_roles(FABRIC, PROFILE)
+SPINES = [name for name, role in ROLES.items() if role == "spine"]
+LEAVES = [name for name, role in ROLES.items() if role == "leaf"]
 SWITCHES = SPINES + LEAVES
 HOSTS = [name for name, d in DEVICES.items() if d["kind"] == "linux"]
 USERS = {name: spec["secret"] for name, spec in SOT.baseline["users"].items()}

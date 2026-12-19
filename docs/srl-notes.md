@@ -2,6 +2,28 @@
 
 What was tried on a live SR Linux 26.7.2 node, and what came of it. Newest first.
 
+## Phase 3 (December 19, 2026)
+
+- A gNMI Get with wildcards answers with one update per request: its path is the deepest concrete prefix
+  (`/srl_nokia-network-instance:network-instance[name=default]/protocols/srl_nokia-bgp:bgp` for the
+  neighbor list, `/` for `/interface[name=*]/oper-state`) and its JSON_IETF value holds the subtree, list
+  members carrying their key leaves. A Get with every key given answers with the entry itself.
+- Glob keys work: `/interface[name=ethernet-1/5*]` and `/network-instance[name=mac-*]` (empty on the
+  baseline, no error). The five-key route list answers to a pattern with `*` on every key.
+- Identityref values are module-qualified: `route-type` is `srl_nokia-common:bgp`.
+- Subscribe ONCE answers with one update per neighbor, path ending at `neighbor[peer-address=...]`.
+- gRPC with a CA bundle that lacks the lab CA fails with `Tls handshake failed ... CERTIFICATE_VERIFY_FAILED`
+  (`UNAVAILABLE`). Using the node's own certificate as the trust root connects, so a "wrong CA" test must
+  use an unrelated CA.
+- JSON-RPC: errors come back with HTTP 200 and `{"error": {"code": -1, "message": ...}}`; bad credentials are
+  HTTP 401. `validate` of `ingress vni 16777216` fails with `Must be an integer in range 1..16777215`.
+  `diff` with `"output-format": "text"` answers CLI-style lines (`+         description p3-probe`).
+- `vca-ro` may not run JSON-RPC `diff` or `validate`: both fail with `No authorization to execute command`.
+  That answers the Phase 7 [verify] item early: `diff_changeset` needs the fallback of Section 3.12 rule 7.
+- The JSON-RPC `cli` method needs the `cli` service: as `vca-rw` it fails with `User 'vca-rw' is not
+  authorized to use CLI`. The corpus reset (`tools system configuration checkpoint clab-initial revert`)
+  must use another path or user (Phase 10).
+
 ## Phase 2 (December 19, 2026)
 
 Scratch node: `containerlab deploy` of a one-node topology (`kind: nokia_srlinux`, image

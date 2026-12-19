@@ -1,0 +1,22 @@
+{
+ "request": {
+  "id": 1,
+  "jsonrpc": "2.0",
+  "method": "get",
+  "params": {
+   "commands": [
+    {
+     "datastore": "state",
+     "path": "/system/information/version"
+    }
+   ]
+  }
+ },
+ "response": {
+  "id": 1,
+  "jsonrpc": "2.0",
+  "result": [
+   "v26.7.2-519-g94fbd638fa8"
+  ]
+ }
+}

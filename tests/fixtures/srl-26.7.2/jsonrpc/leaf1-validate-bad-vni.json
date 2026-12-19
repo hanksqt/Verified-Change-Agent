@@ -1,0 +1,29 @@
+{
+ "request": {
+  "id": 3,
+  "jsonrpc": "2.0",
+  "method": "validate",
+  "params": {
+   "commands": [
+    {
+     "action": "update",
+     "path": "/tunnel-interface[name=vxlan1]/vxlan-interface[index=999]",
+     "value": {
+      "ingress": {
+       "vni": 16777216
+      },
+      "type": "bridged"
+     }
+    }
+   ]
+  }
+ },
+ "response": {
+  "error": {
+   "code": -1,
+   "message": "Schema leaf '/tunnel-interface/vxlan-interface/ingress/vni' could not parse json element value '16777216': Invalid value \"16777216\": Must be an integer in range 1..16777215: Parse error on line 1: {\"type\": \"bridged\", \"ingress\": {\"vni\": 16777216}}\nInput(context):\n'{\"type\": \"bridged\", \"ingress\": {\"vni\": 16777216}}'"
+  },
+  "id": 3,
+  "jsonrpc": "2.0"
+ }
+}

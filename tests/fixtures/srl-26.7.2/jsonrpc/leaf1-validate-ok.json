@@ -1,0 +1,25 @@
+{
+ "request": {
+  "id": 2,
+  "jsonrpc": "2.0",
+  "method": "validate",
+  "params": {
+   "commands": [
+    {
+     "action": "update",
+     "path": "/interface[name=ethernet-1/2]",
+     "value": {
+      "description": "p3-probe"
+     }
+    }
+   ]
+  }
+ },
+ "response": {
+  "id": 2,
+  "jsonrpc": "2.0",
+  "result": [
+   {}
+  ]
+ }
+}
