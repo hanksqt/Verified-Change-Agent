@@ -4,17 +4,27 @@ Device clients read passwords from .secrets/ and verify TLS with the lab CA; not
 credential.
 """
 
+import ipaddress
 import json
+import os
+import subprocess
+import time
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Annotated
 
 import typer
+import yaml
 
-from vca import sot
+from vca import intent, sot
+from vca.changeset import ChangeSet
+from vca.device import tx
 from vca.device.gnmi import DeviceError, GnmiClient
-from vca.device.jsonrpc import JsonRpcClient
+from vca.device.jsonrpc import JsonRpcClient, JsonRpcError
 from vca.device.values import entries
 from vca.paths import PATHS
+from vca.render import scope, services
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 paths_app = typer.Typer(no_args_is_help=True, help="The path catalog in src/vca/paths.py.")
@@ -169,3 +179,168 @@ def record_cmd() -> None:
     """Record gNMI and JSON-RPC answers from leaf1 and spine1 into tests/fixtures/srl-26.7.2/."""
     for path in record(Path.cwd()):
         typer.echo(f"wrote {path.relative_to(Path.cwd())}")
+
+
+@app.command("schema")
+def schema_cmd() -> None:
+    """Write schemas/intent.schema.json from the intent models."""
+    path = Path.cwd() / "schemas" / "intent.schema.json"
+    path.write_text(intent.schema_text())
+    typer.echo(f"wrote {path.relative_to(Path.cwd())}")
+
+
+class ApplyError(RuntimeError):
+    """apply-raw refused or failed before anything was kept."""
+
+
+def load_intent(path: Path):
+    return intent.parse_intent(yaml.safe_load(Path(path).read_text()))
+
+
+def plan_raw(root: Path, wanted, fault: str | None) -> tuple[ChangeSet, dict[str, str]]:
+    """Render, then P2 (device validate) and P3 (scope of each device's own diff)."""
+    current = sot.load(root)
+    changeset = services.render(wanted, current, fault)
+    diffs = {}
+    for device in changeset.devices():
+        with jsonrpc_client(root, device) as client:
+            try:
+                client.validate(changeset.ops_for(device))
+            except JsonRpcError as e:
+                raise ApplyError(f"P2 device validation failed: {e}") from None
+            diffs[device] = client.diff(changeset.ops_for(device))
+    violations = scope.check_scope(wanted, diffs, current)
+    if violations:
+        raise ApplyError("P3 out_of_scope: " + "; ".join(violations))
+    return changeset, diffs
+
+
+def check_ping(root: Path, host: str, target: str) -> str:
+    """Only lab hosts ping, and only IPv4 addresses; returns the normalized target."""
+    if sot.load(root).fabric["devices"].get(host, {}).get("kind") != "linux":
+        raise ApplyError(f"{host} is not a lab host")
+    try:
+        return str(ipaddress.IPv4Address(target))
+    except ValueError:
+        raise ApplyError(f"ping target must be an IPv4 address, got {target!r}") from None
+
+
+def ping(root: Path, host: str, target: str, attempts: int = 1) -> bool:
+    """`docker exec clab-<lab>-<host> ping -c 3 -W 1 <target>`, for lab hosts and IPv4 only."""
+    fabric = sot.load(root).fabric
+    target = check_ping(root, host, target)
+    argv = ["docker", "exec", f"clab-{fabric['lab']}-{host}", "ping", "-c", "3", "-W", "1", target]
+    for attempt in range(attempts):
+        if subprocess.run(argv, capture_output=True, timeout=30).returncode == 0:  # noqa: S603
+            return True
+        if attempt + 1 < attempts:
+            time.sleep(1)
+    return False
+
+
+def _record_service(root: Path, wanted) -> None:
+    """Keep sot/services/ in step with what was confirmed on the devices."""
+    current = sot.load(root)
+    if wanted.type in ("l2_segment", "l3_tenant"):
+        if wanted.action == "create":
+            sot.save_service(root, wanted)
+        else:
+            sot.remove_service(root, wanted.name)
+    elif wanted.type in ("port_attach", "port_detach"):
+        seg = current.services[wanted.segment]
+        member = {"device": wanted.device, "port": wanted.port}
+        members = [m.model_dump() for m in seg.members]
+        members = (
+            members + [member]
+            if wanted.type == "port_attach"
+            else [m for m in members if m != member]
+        )
+        updated = intent.parse_intent(seg.model_dump(mode="json") | {"members": members})
+        placement = current.placement.get(seg.name, []) + [wanted.device]
+        sot.save_service(root, updated, placement=placement)
+
+
+def apply_raw(
+    root: Path,
+    wanted,
+    pings: list[tuple[str, str]] = (),
+    must_fail: list[tuple[str, str]] = (),
+    wait_seconds: float = 0.0,
+    fault: str | None = None,
+) -> str:
+    """Plan, apply with commit confirmed, ping, then confirm (all pings as expected) or cancel.
+    Developer tool for Phase 5 only; the agents never use it."""
+    for host, target in [*pings, *must_fail]:
+        check_ping(root, host, target)
+    changeset, _ = plan_raw(root, wanted, fault)
+    if not changeset.ops:
+        raise ApplyError("the change renders no ops")
+
+    def connect(name):
+        return tx.GnmiDevice(gnmi_client(root, name, "vca-rw"))
+
+    transaction = tx.Transaction(str(uuid.uuid7()), changeset.as_dicts(), connect, root / "run")
+    transaction.apply()
+    try:
+        time.sleep(wait_seconds)
+        good = all(ping(root, h, t, attempts=30) for h, t in pings)
+        good = good and not any(ping(root, h, t) for h, t in must_fail)
+    except BaseException:
+        transaction.cancel_all()  # never leave a commit pending and the lock held
+        raise
+    if not good:
+        transaction.cancel_all()
+        return "ROLLED_BACK"
+    transaction.confirm_all()
+    _record_service(root, wanted)
+    return "CONFIRMED"
+
+
+def _pairs(values: list[str]) -> list[tuple[str, str]]:
+    pairs = []
+    for value in values:
+        host, sep, target = value.partition(":")
+        if not sep:
+            raise typer.BadParameter(f"expected HOST:IPV4, got {value!r}")
+        pairs.append((host, target))
+    return pairs
+
+
+@app.command("render")
+def render_cmd(intent_file: Path) -> None:
+    """Print the ChangeSet an intent renders to (VCA_FAULT applies, with VCA_LAB_FAULTS=1)."""
+    try:
+        cs = services.render(
+            load_intent(intent_file), sot.load(Path.cwd()), services.fault_from_env(os.environ)
+        )
+    except (ValueError, OSError) as e:
+        typer.echo(f"vca-dev: {e}", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(json.dumps(cs.as_dicts(), indent=1, sort_keys=True))
+
+
+@app.command("apply-raw")
+def apply_raw_cmd(
+    intent_file: Path,
+    confirm_after_seconds: float = typer.Option(0.0, help="Wait this long before the pings."),
+    ping_ok: Annotated[
+        list[str] | None, typer.Option("--ping", help="HOST:IPV4 that must answer.")
+    ] = None,
+    ping_fail: Annotated[
+        list[str] | None, typer.Option("--no-ping", help="HOST:IPV4 that must not answer.")
+    ] = None,
+) -> None:
+    """Apply an intent with commit confirmed, ping, then confirm or cancel (Phase 5 only)."""
+    root = Path.cwd()
+    try:
+        fault = services.fault_from_env(os.environ)
+        result = apply_raw(
+            root, load_intent(intent_file), _pairs(ping_ok or []), _pairs(ping_fail or []),
+            confirm_after_seconds, fault,
+        )  # fmt: skip
+    except (ApplyError, ValueError, OSError, DeviceError, tx.TxError, tx.LockedError) as e:
+        typer.echo(f"vca-dev: {e}", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(result)
+    if result != "CONFIRMED":
+        raise typer.Exit(1)

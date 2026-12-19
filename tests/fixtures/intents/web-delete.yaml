@@ -1,0 +1,7 @@
+type: l2_segment
+action: delete
+name: web
+vlan: 100
+members:
+  - {device: leaf1, port: ethernet-1/1}
+  - {device: leaf2, port: ethernet-1/1}

@@ -2,6 +2,28 @@
 
 What was tried on a live SR Linux 26.7.2 node, and what came of it. Newest first.
 
+## Phase 5 (December 19, 2026)
+
+- The service payloads in `src/vca/render/services.py` validate on 26.7.2 and work: with web, app and
+  tenant-a applied, h1 to h2, h3 to h4, h1 to h3 and h2 to h3 answered within 1 to 3 pings. Values such as
+  `mac-vrf`, `bridged` and `use-system-ipv4-address` need no module prefix in gNMI JSON_IETF.
+- JSON-RPC `diff` text marks closing braces unevenly (`+     }` under an unmarked opener), so the scope guard
+  reads depth from indentation and ignores `}`. A subinterface under the absent `irb0` shows as
+  `+     interface irb0 {`.
+- Draining spine1 (both BGP groups `admin-state disable`) leaves leaf1 one next hop to leaf2's loopback;
+  undrain restores two.
+- The tools model `srl_nokia-tools-configuration.yang` keys `checkpoint` by `id`, a union of number and name,
+  so `checkpoint[id=clab-initial]/revert` names the Containerlab checkpoint. As `vca-rw` the JSON-RPC tools `set`
+  of that path is refused: `No authorization to execute command: 'set / system'`. `confirmed-accept` and
+  `confirmed-reject` on the same datastore are allowed, so the role check treats them differently.
+- Deleting a tenant leaves `interface irb0 {}` with no subinterfaces; a gNMI Get of `/interface[name=irb0]`
+  then returns one update with an empty value, where a missing interface returns no update.
+- A gNMI `replace` of a host port with `{"admin-state": "enable", "vlan-tagging": true}` removed its
+  subinterfaces in the same transaction (reset's re-read saw exactly that value); JSON-RPC `diff` shows no
+  change for a port already at baseline.
+- Diffs in `tests/fixtures/srl-26.7.2/diffs.json` were recorded with web and app applied under commit
+  confirmed, then cancelled.
+
 ## Phase 4 (December 19, 2026)
 
 - Commit Confirmed over gNMI: the commit list entry gets `persist-id` = the client's commit id, `type private`,

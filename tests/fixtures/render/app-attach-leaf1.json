@@ -1,0 +1,24 @@
+[
+ {
+  "device": "leaf1",
+  "op": "update",
+  "path": "/interface[name=ethernet-1/2]/subinterface[index=200]",
+  "value": {
+   "admin-state": "enable",
+   "type": "bridged",
+   "vlan": {
+    "encap": {
+     "single-tagged": {
+      "vlan-id": 200
+     }
+    }
+   }
+  }
+ },
+ {
+  "device": "leaf1",
+  "op": "update",
+  "path": "/network-instance[name=mac-app]/interface[name=ethernet-1/2.200]",
+  "value": {}
+ }
+]

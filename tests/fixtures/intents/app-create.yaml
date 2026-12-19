@@ -1,0 +1,7 @@
+type: l2_segment
+action: create
+name: app
+vlan: 200
+members:
+  - {device: leaf3, port: ethernet-1/1}
+  - {device: leaf1, port: ethernet-1/2}

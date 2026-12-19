@@ -6,7 +6,7 @@ GEN := src/vca/device/_gen
 UPSTREAM_IMPORT := import "github.com/openconfig/gnmi/proto/gnmi_ext/gnmi_ext.proto";
 LOCAL_IMPORT := import "vca/device/_gen/gnmi_ext.proto";
 
-.PHONY: sync protos lint test ci secrets startup lab-up lab-up-mini lab-down check-p0 check-p1 check-p2 check-p3 check-p4
+.PHONY: sync protos lint test ci secrets startup lab-up lab-up-mini lab-down check-p0 check-p1 check-p2 check-p3 check-p4 check-p5
 
 TOPO := lab/vca.clab.yml
 MINI := lab/vca-mini.clab.yml
@@ -77,3 +77,10 @@ check-p3:
 check-p4:
 	uv run pytest -m sim tests/sim/test_gnmi_sim.py tests/sim/test_tx.py
 	uv run pytest -m lab tests/lab/test_p4_commit.py
+
+check-p5:
+	uv run pytest -m unit tests/unit/test_render_services.py tests/unit/test_render_baseline.py \
+		tests/unit/test_scope.py tests/unit/test_intent.py tests/unit/test_changeset.py \
+		tests/unit/test_vca_lab.py tests/unit/test_vca_dev.py
+	uv run pytest -m sim tests/sim/test_reset.py
+	uv run pytest -m lab tests/lab/test_p5_render.py

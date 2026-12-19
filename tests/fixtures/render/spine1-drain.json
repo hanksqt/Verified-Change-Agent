@@ -1,0 +1,14 @@
+[
+ {
+  "device": "spine1",
+  "op": "update",
+  "path": "/network-instance[name=default]/protocols/bgp/group[group-name=overlay]/admin-state",
+  "value": "disable"
+ },
+ {
+  "device": "spine1",
+  "op": "update",
+  "path": "/network-instance[name=default]/protocols/bgp/group[group-name=underlay]/admin-state",
+  "value": "disable"
+ }
+]

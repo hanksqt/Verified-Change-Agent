@@ -63,3 +63,57 @@ def test_switch_roles_put_spines_first_and_follow_a_profile():
     }
     mini = fabric["profiles"]["mini"]
     assert sot.switch_roles(fabric, mini) == {"spine1": "spine", "leaf1": "leaf", "leaf2": "leaf"}
+
+
+def _sot_copy(tmp_path):
+    shutil.copytree(REPO / "sot", tmp_path / "sot")
+    return tmp_path
+
+
+WEB = {
+    "type": "l2_segment",
+    "action": "create",
+    "name": "web",
+    "vlan": 100,
+    "members": [{"device": "leaf1", "port": "ethernet-1/1"}],
+}
+
+
+def test_services_are_saved_loaded_and_removed(tmp_path):
+    from vca.intent import parse_intent
+
+    root = _sot_copy(tmp_path)
+    assert sot.load(root).services == {}
+    sot.save_service(root, parse_intent(WEB))
+    loaded = sot.load(root).services
+    assert list(loaded) == ["web"]
+    assert (loaded["web"].vni, loaded["web"].members[0].port) == (10100, "ethernet-1/1")
+    assert sot.load(root).placement == {"web": ["leaf1"]}
+    sot.remove_service(root, "web")
+    assert sot.load(root).services == {}
+
+
+def test_a_segment_keeps_its_placement_after_its_last_port_on_a_leaf_goes(tmp_path):
+    from vca.intent import parse_intent
+
+    root = _sot_copy(tmp_path)
+    two = WEB | {"members": WEB["members"] + [{"device": "leaf2", "port": "ethernet-1/1"}]}
+    sot.save_service(root, parse_intent(two))
+    sot.save_service(root, parse_intent(WEB), placement=sot.load(root).placement["web"])
+    assert sot.load(root).placement == {"web": ["leaf1", "leaf2"]}
+
+
+@pytest.mark.parametrize(
+    ("file", "data", "message"),
+    [
+        ("other.yaml", WEB, "named after"),
+        ("web.yaml", WEB | {"action": "delete"}, "create intent"),
+        ("web.yaml", {"type": "spine_drain", "spine": "spine1"}, "create intent"),
+        ("web.yaml", WEB | {"vlan": 1}, "vlan"),
+    ],
+)
+def test_a_bad_service_file_is_refused_with_its_name(tmp_path, file, data, message):
+    root = _sot_copy(tmp_path)
+    (root / "sot" / "services" / file).write_text(yaml.safe_dump(data))
+    with pytest.raises(sot.SotError, match=f"{file}.*{message}"):
+        sot.load(root)

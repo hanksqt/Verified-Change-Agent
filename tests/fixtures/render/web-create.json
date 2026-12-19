@@ -1,0 +1,148 @@
+[
+ {
+  "device": "leaf1",
+  "op": "update",
+  "path": "/interface[name=ethernet-1/1]/subinterface[index=100]",
+  "value": {
+   "admin-state": "enable",
+   "type": "bridged",
+   "vlan": {
+    "encap": {
+     "single-tagged": {
+      "vlan-id": 100
+     }
+    }
+   }
+  }
+ },
+ {
+  "device": "leaf1",
+  "op": "update",
+  "path": "/network-instance[name=mac-web]",
+  "value": {
+   "admin-state": "enable",
+   "interface": [
+    {
+     "name": "ethernet-1/1.100"
+    }
+   ],
+   "protocols": {
+    "bgp-evpn": {
+     "bgp-instance": [
+      {
+       "admin-state": "enable",
+       "ecmp": 2,
+       "evi": 100,
+       "id": 1,
+       "vxlan-interface": "vxlan1.100"
+      }
+     ]
+    },
+    "bgp-vpn": {
+     "bgp-instance": [
+      {
+       "id": 1,
+       "route-target": {
+        "export-rt": "target:65000:10100",
+        "import-rt": "target:65000:10100"
+       }
+      }
+     ]
+    }
+   },
+   "type": "mac-vrf",
+   "vxlan-interface": [
+    {
+     "name": "vxlan1.100"
+    }
+   ]
+  }
+ },
+ {
+  "device": "leaf1",
+  "op": "update",
+  "path": "/tunnel-interface[name=vxlan1]/vxlan-interface[index=100]",
+  "value": {
+   "egress": {
+    "source-ip": "use-system-ipv4-address"
+   },
+   "ingress": {
+    "vni": 10100
+   },
+   "type": "bridged"
+  }
+ },
+ {
+  "device": "leaf2",
+  "op": "update",
+  "path": "/interface[name=ethernet-1/1]/subinterface[index=100]",
+  "value": {
+   "admin-state": "enable",
+   "type": "bridged",
+   "vlan": {
+    "encap": {
+     "single-tagged": {
+      "vlan-id": 100
+     }
+    }
+   }
+  }
+ },
+ {
+  "device": "leaf2",
+  "op": "update",
+  "path": "/network-instance[name=mac-web]",
+  "value": {
+   "admin-state": "enable",
+   "interface": [
+    {
+     "name": "ethernet-1/1.100"
+    }
+   ],
+   "protocols": {
+    "bgp-evpn": {
+     "bgp-instance": [
+      {
+       "admin-state": "enable",
+       "ecmp": 2,
+       "evi": 100,
+       "id": 1,
+       "vxlan-interface": "vxlan1.100"
+      }
+     ]
+    },
+    "bgp-vpn": {
+     "bgp-instance": [
+      {
+       "id": 1,
+       "route-target": {
+        "export-rt": "target:65000:10100",
+        "import-rt": "target:65000:10100"
+       }
+      }
+     ]
+    }
+   },
+   "type": "mac-vrf",
+   "vxlan-interface": [
+    {
+     "name": "vxlan1.100"
+    }
+   ]
+  }
+ },
+ {
+  "device": "leaf2",
+  "op": "update",
+  "path": "/tunnel-interface[name=vxlan1]/vxlan-interface[index=100]",
+  "value": {
+   "egress": {
+    "source-ip": "use-system-ipv4-address"
+   },
+   "ingress": {
+    "vni": 10100
+   },
+   "type": "bridged"
+  }
+ }
+]

@@ -1,0 +1,14 @@
+[
+ {
+  "device": "leaf1",
+  "op": "delete",
+  "path": "/interface[name=ethernet-1/2]/subinterface[index=200]",
+  "value": null
+ },
+ {
+  "device": "leaf1",
+  "op": "delete",
+  "path": "/network-instance[name=mac-app]/interface[name=ethernet-1/2.200]",
+  "value": null
+ }
+]

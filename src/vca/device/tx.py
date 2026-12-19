@@ -9,7 +9,6 @@ reconciliation compares against after a crash.
 
 import json
 import os
-import uuid
 from collections.abc import Callable, Iterable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
@@ -18,6 +17,7 @@ from typing import Protocol
 from vca.device import gnmi
 from vca.device.jsonrpc import JsonRpcClient, JsonRpcError
 from vca.device.values import entries
+from vca.intent import check_change_id
 
 ACTIONS = ("update", "replace", "delete")
 MAX_EXTEND_SECONDS = 300
@@ -146,17 +146,6 @@ class JsonRpcDevice:
         result = self._call(self.client.get, ["/system/configuration/commit"])
         commits = (result[0] or {}).get("commit", []) if result else []
         return "unconfirmed" if any(c.get("status") == "unconfirmed" for c in commits) else None
-
-
-def check_change_id(change_id: str) -> str:
-    """Change ids name files and device commits, so only the canonical UUIDv7 form passes."""
-    try:
-        parsed = uuid.UUID(change_id)
-    except ValueError, TypeError, AttributeError:
-        parsed = None
-    if parsed is None or parsed.version != 7 or str(parsed) != change_id:
-        raise ValueError(f"change id must be a UUIDv7, got {change_id!r}")
-    return change_id
 
 
 def _now() -> str:

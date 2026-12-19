@@ -1,0 +1,6 @@
+type: l3_tenant
+action: delete
+name: tenant-a
+l3_vni: 50001
+segments: [web, app]
+gateways: {web: 10.100.0.1/24, app: 10.200.0.1/24}

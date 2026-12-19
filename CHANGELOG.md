@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Phase 5: Intent models, renderer and the diff-scope guard
+- `intent.py` models the seven intent types (pydantic, discriminated on `type`); `schemas/intent.schema.json`
+  is generated from them.
+- `render/services.py` turns an intent and the SoT into a ChangeSet of gNMI ops; `changeset.py` sorts it and
+  hashes the plan with RFC 8785 JSON.
+- `render/scope.py` reads each device's own diff and refuses any line outside what the intent may change.
+- `vca-dev render` and `vca-dev apply-raw` (commit confirmed, ping, then confirm or cancel). On the lab, web,
+  app and tenant-a work end to end, and draining spine1 leaves one next hop.
+- `vca-lab reset` takes the fabric back to the baseline in one confirmed change as `vca-rw`.
+
 ### Phase 4: Confirmed transactions and crash safety
 - `device/tx.py` writes a change to several devices as gNMI commit-confirmed Sets named by the change id,
   cancels the ones already written when one fails, and holds a PID lock file so only one change runs.

@@ -1,0 +1,86 @@
+[
+ {
+  "device": "leaf1",
+  "op": "delete",
+  "path": "/interface[name=irb0]/subinterface[index=100]",
+  "value": null
+ },
+ {
+  "device": "leaf1",
+  "op": "delete",
+  "path": "/interface[name=irb0]/subinterface[index=200]",
+  "value": null
+ },
+ {
+  "device": "leaf1",
+  "op": "delete",
+  "path": "/network-instance[name=ipvrf-tenant-a]",
+  "value": null
+ },
+ {
+  "device": "leaf1",
+  "op": "delete",
+  "path": "/network-instance[name=mac-app]/interface[name=irb0.200]",
+  "value": null
+ },
+ {
+  "device": "leaf1",
+  "op": "delete",
+  "path": "/network-instance[name=mac-web]/interface[name=irb0.100]",
+  "value": null
+ },
+ {
+  "device": "leaf1",
+  "op": "delete",
+  "path": "/tunnel-interface[name=vxlan1]/vxlan-interface[index=501]",
+  "value": null
+ },
+ {
+  "device": "leaf2",
+  "op": "delete",
+  "path": "/interface[name=irb0]/subinterface[index=100]",
+  "value": null
+ },
+ {
+  "device": "leaf2",
+  "op": "delete",
+  "path": "/network-instance[name=ipvrf-tenant-a]",
+  "value": null
+ },
+ {
+  "device": "leaf2",
+  "op": "delete",
+  "path": "/network-instance[name=mac-web]/interface[name=irb0.100]",
+  "value": null
+ },
+ {
+  "device": "leaf2",
+  "op": "delete",
+  "path": "/tunnel-interface[name=vxlan1]/vxlan-interface[index=501]",
+  "value": null
+ },
+ {
+  "device": "leaf3",
+  "op": "delete",
+  "path": "/interface[name=irb0]/subinterface[index=200]",
+  "value": null
+ },
+ {
+  "device": "leaf3",
+  "op": "delete",
+  "path": "/network-instance[name=ipvrf-tenant-a]",
+  "value": null
+ },
+ {
+  "device": "leaf3",
+  "op": "delete",
+  "path": "/network-instance[name=mac-app]/interface[name=irb0.200]",
+  "value": null
+ },
+ {
+  "device": "leaf3",
+  "op": "delete",
+  "path": "/tunnel-interface[name=vxlan1]/vxlan-interface[index=501]",
+  "value": null
+ }
+]

@@ -43,6 +43,16 @@ def _addr(prefix: str) -> str:
     return str(ipaddress.IPv4Interface(prefix).ip)
 
 
+def host_ports(fabric: dict, name: str) -> list[str]:
+    """The switch's host-facing ports (host and l3out links): `admin-state enable` and
+    `vlan-tagging true` in the baseline, nothing else."""
+    return [
+        _ifname(link["a"])
+        for link in fabric["links"]
+        if link["purpose"] in ("host", "l3out") and _dev(link["a"]) == name
+    ]
+
+
 def _srl_lines(
     sot: Sot, passwords: dict, name: str, is_spine: bool, spines: list, leaves: list
 ) -> list[str]:
@@ -51,11 +61,7 @@ def _srl_lines(
     me = devices[name]
     loopback = _addr(me["loopback"])
     links = fabric["links"]
-    host_ports = [
-        _ifname(link["a"])
-        for link in links
-        if link["purpose"] in ("host", "l3out") and _dev(link["a"]) == name
-    ]
+    host_ports_ = host_ports(fabric, name)
     # (local interface, local address, peer address, peer device) for each uplink.
     uplinks = []
     for link in links:
@@ -73,7 +79,7 @@ def _srl_lines(
                 )
 
     out = []
-    for port in host_ports:
+    for port in host_ports_:
         out += [f"interface {port} admin-state enable", f"interface {port} vlan-tagging true"]
     for ifname, ip, _, _ in uplinks:
         sub = f"interface {ifname} subinterface 0"

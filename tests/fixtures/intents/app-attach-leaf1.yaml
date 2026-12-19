@@ -1,0 +1,4 @@
+type: port_attach
+segment: app
+device: leaf1
+port: ethernet-1/2

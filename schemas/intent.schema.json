@@ -1,0 +1,555 @@
+{
+  "$defs": {
+    "L2Segment": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "create",
+            "delete"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "change_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Change Id"
+        },
+        "members": {
+          "items": {
+            "$ref": "#/$defs/Member"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Members",
+          "type": "array"
+        },
+        "name": {
+          "pattern": "^[a-z][a-z0-9-]{0,23}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "reason": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Reason",
+          "type": "string"
+        },
+        "requested_by": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requested By"
+        },
+        "type": {
+          "const": "l2_segment",
+          "title": "Type",
+          "type": "string"
+        },
+        "vlan": {
+          "maximum": 4000,
+          "minimum": 2,
+          "title": "Vlan",
+          "type": "integer"
+        },
+        "vni": {
+          "anyOf": [
+            {
+              "maximum": 19999,
+              "minimum": 10000,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vni"
+        }
+      },
+      "required": [
+        "type",
+        "action",
+        "name",
+        "vlan",
+        "members"
+      ],
+      "title": "L2Segment",
+      "type": "object"
+    },
+    "L3Out": {
+      "additionalProperties": false,
+      "properties": {
+        "change_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Change Id"
+        },
+        "device": {
+          "pattern": "^[a-z][a-z0-9-]{0,30}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "local_ip": {
+          "format": "ipv4interface",
+          "title": "Local Ip",
+          "type": "string"
+        },
+        "peer_as": {
+          "maximum": 4294967295,
+          "minimum": 1,
+          "title": "Peer As",
+          "type": "integer"
+        },
+        "peer_ip": {
+          "format": "ipv4",
+          "title": "Peer Ip",
+          "type": "string"
+        },
+        "port": {
+          "pattern": "^ethernet-1/[0-9]{1,2}$",
+          "title": "Port",
+          "type": "string"
+        },
+        "reason": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Reason",
+          "type": "string"
+        },
+        "requested_by": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requested By"
+        },
+        "tenant": {
+          "pattern": "^[a-z][a-z0-9-]{0,23}$",
+          "title": "Tenant",
+          "type": "string"
+        },
+        "type": {
+          "const": "l3_out",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "tenant",
+        "device",
+        "port",
+        "local_ip",
+        "peer_ip",
+        "peer_as"
+      ],
+      "title": "L3Out",
+      "type": "object"
+    },
+    "L3Tenant": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "create",
+            "delete"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "change_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Change Id"
+        },
+        "gateways": {
+          "additionalProperties": {
+            "format": "ipv4interface",
+            "type": "string"
+          },
+          "title": "Gateways",
+          "type": "object"
+        },
+        "l3_vni": {
+          "maximum": 59999,
+          "minimum": 50000,
+          "title": "L3 Vni",
+          "type": "integer"
+        },
+        "name": {
+          "pattern": "^[a-z][a-z0-9-]{0,23}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "reason": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Reason",
+          "type": "string"
+        },
+        "requested_by": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requested By"
+        },
+        "segments": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9-]{0,23}$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Segments",
+          "type": "array"
+        },
+        "type": {
+          "const": "l3_tenant",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "action",
+        "name",
+        "l3_vni",
+        "segments",
+        "gateways"
+      ],
+      "title": "L3Tenant",
+      "type": "object"
+    },
+    "Member": {
+      "additionalProperties": false,
+      "properties": {
+        "device": {
+          "pattern": "^[a-z][a-z0-9-]{0,30}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "port": {
+          "pattern": "^ethernet-1/[0-9]{1,2}$",
+          "title": "Port",
+          "type": "string"
+        }
+      },
+      "required": [
+        "device",
+        "port"
+      ],
+      "title": "Member",
+      "type": "object"
+    },
+    "PortAttach": {
+      "additionalProperties": false,
+      "properties": {
+        "change_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Change Id"
+        },
+        "device": {
+          "pattern": "^[a-z][a-z0-9-]{0,30}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "port": {
+          "pattern": "^ethernet-1/[0-9]{1,2}$",
+          "title": "Port",
+          "type": "string"
+        },
+        "reason": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Reason",
+          "type": "string"
+        },
+        "requested_by": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requested By"
+        },
+        "segment": {
+          "pattern": "^[a-z][a-z0-9-]{0,23}$",
+          "title": "Segment",
+          "type": "string"
+        },
+        "type": {
+          "const": "port_attach",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "segment",
+        "device",
+        "port"
+      ],
+      "title": "PortAttach",
+      "type": "object"
+    },
+    "PortDetach": {
+      "additionalProperties": false,
+      "properties": {
+        "change_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Change Id"
+        },
+        "device": {
+          "pattern": "^[a-z][a-z0-9-]{0,30}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "port": {
+          "pattern": "^ethernet-1/[0-9]{1,2}$",
+          "title": "Port",
+          "type": "string"
+        },
+        "reason": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Reason",
+          "type": "string"
+        },
+        "requested_by": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requested By"
+        },
+        "segment": {
+          "pattern": "^[a-z][a-z0-9-]{0,23}$",
+          "title": "Segment",
+          "type": "string"
+        },
+        "type": {
+          "const": "port_detach",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "segment",
+        "device",
+        "port"
+      ],
+      "title": "PortDetach",
+      "type": "object"
+    },
+    "SpineDrain": {
+      "additionalProperties": false,
+      "properties": {
+        "change_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Change Id"
+        },
+        "reason": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Reason",
+          "type": "string"
+        },
+        "requested_by": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requested By"
+        },
+        "spine": {
+          "pattern": "^[a-z][a-z0-9-]{0,30}$",
+          "title": "Spine",
+          "type": "string"
+        },
+        "type": {
+          "const": "spine_drain",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "spine"
+      ],
+      "title": "SpineDrain",
+      "type": "object"
+    },
+    "SpineUndrain": {
+      "additionalProperties": false,
+      "properties": {
+        "change_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Change Id"
+        },
+        "reason": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Reason",
+          "type": "string"
+        },
+        "requested_by": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requested By"
+        },
+        "spine": {
+          "pattern": "^[a-z][a-z0-9-]{0,30}$",
+          "title": "Spine",
+          "type": "string"
+        },
+        "type": {
+          "const": "spine_undrain",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "spine"
+      ],
+      "title": "SpineUndrain",
+      "type": "object"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "l2_segment": "#/$defs/L2Segment",
+      "l3_out": "#/$defs/L3Out",
+      "l3_tenant": "#/$defs/L3Tenant",
+      "port_attach": "#/$defs/PortAttach",
+      "port_detach": "#/$defs/PortDetach",
+      "spine_drain": "#/$defs/SpineDrain",
+      "spine_undrain": "#/$defs/SpineUndrain"
+    },
+    "propertyName": "type"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/L2Segment"
+    },
+    {
+      "$ref": "#/$defs/L3Tenant"
+    },
+    {
+      "$ref": "#/$defs/PortAttach"
+    },
+    {
+      "$ref": "#/$defs/PortDetach"
+    },
+    {
+      "$ref": "#/$defs/SpineDrain"
+    },
+    {
+      "$ref": "#/$defs/SpineUndrain"
+    },
+    {
+      "$ref": "#/$defs/L3Out"
+    }
+  ]
+}

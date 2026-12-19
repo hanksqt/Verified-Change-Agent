@@ -2,11 +2,16 @@
 
 import ipaddress
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import jsonschema
+import pydantic
 import yaml
+
+from vca.intent import L2Segment, L3Tenant, parse_intent
+
+Service = L2Segment | L3Tenant
 
 
 class SotError(ValueError):
@@ -17,6 +22,9 @@ class SotError(ValueError):
 class Sot:
     fabric: dict
     baseline: dict
+    services: dict[str, Service] = field(default_factory=dict)  # created by the agent only
+    # Segment name to every leaf that holds its MAC-VRF, which outlives a port detach (Section 3.7).
+    placement: dict[str, list[str]] = field(default_factory=dict)
 
 
 def load(root: Path) -> Sot:
@@ -26,7 +34,60 @@ def load(root: Path) -> Sot:
     problems = _fabric_problems(fabric) + _baseline_problems(baseline, fabric)
     if problems:
         raise SotError("; ".join(problems))
-    return Sot(fabric, baseline)
+    services, placement = _load_services(base / "services")
+    return Sot(fabric, baseline, services, placement)
+
+
+def _member_devices(service: Service) -> set[str]:
+    return {m.device for m in service.members} if isinstance(service, L2Segment) else set()
+
+
+def _load_services(directory: Path) -> tuple[dict[str, Service], dict[str, list[str]]]:
+    """Each sot/services/<name>.yaml holds the create intent of one live service, and for a
+    segment the `placement` of its MAC-VRF."""
+    services, placement = {}, {}
+    for path in sorted(directory.glob("*.yaml")):
+        where = f"services/{path.name}"
+        try:
+            data = yaml.safe_load(path.read_text())
+            where_placed = data.pop("placement", None) if isinstance(data, dict) else None
+            parsed = parse_intent(data)
+        except yaml.YAMLError as e:
+            raise SotError(f"{where}: {e}") from None
+        except pydantic.ValidationError as e:
+            errors = "; ".join(
+                f"{'.'.join(map(str, err['loc']))}: {err['msg']}" for err in e.errors()
+            )
+            raise SotError(f"{where}: {errors}") from None
+        if not isinstance(parsed, Service) or parsed.action != "create":
+            raise SotError(f"{where}: must hold an l2_segment or l3_tenant create intent")
+        if parsed.name != path.stem:
+            raise SotError(f"{where}: must be named after its service, {parsed.name}.yaml")
+        if isinstance(parsed, L2Segment):
+            placed = set(where_placed or []) | _member_devices(parsed)
+            if not all(isinstance(d, str) for d in placed):
+                raise SotError(f"{where}: placement must list device names")
+            placement[parsed.name] = sorted(placed)
+        elif where_placed is not None:
+            raise SotError(f"{where}: only a segment has a placement")
+        services[parsed.name] = parsed
+    return services, placement
+
+
+def save_service(root: Path, service: Service, placement: list[str] | None = None) -> Path:
+    """Write a live service. A segment's placement keeps every leaf given plus its members."""
+    path = Path(root) / "sot" / "services" / f"{service.name}.yaml"
+    data = service.model_dump(mode="json", exclude={"change_id", "requested_by", "reason"})
+    if isinstance(service, L2Segment):
+        data["placement"] = sorted(set(placement or []) | _member_devices(service))
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(yaml.safe_dump(data, sort_keys=True))
+    tmp.replace(path)
+    return path
+
+
+def remove_service(root: Path, name: str) -> None:
+    (Path(root) / "sot" / "services" / f"{name}.yaml").unlink(missing_ok=True)
 
 
 def switch_roles(fabric: dict, members: list[str] | None = None) -> dict[str, str]:

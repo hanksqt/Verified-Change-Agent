@@ -1,0 +1,38 @@
+[
+ {
+  "device": "leaf1",
+  "op": "delete",
+  "path": "/interface[name=ethernet-1/1]/subinterface[index=100]",
+  "value": null
+ },
+ {
+  "device": "leaf1",
+  "op": "delete",
+  "path": "/network-instance[name=mac-web]",
+  "value": null
+ },
+ {
+  "device": "leaf1",
+  "op": "delete",
+  "path": "/tunnel-interface[name=vxlan1]/vxlan-interface[index=100]",
+  "value": null
+ },
+ {
+  "device": "leaf2",
+  "op": "delete",
+  "path": "/interface[name=ethernet-1/1]/subinterface[index=100]",
+  "value": null
+ },
+ {
+  "device": "leaf2",
+  "op": "delete",
+  "path": "/network-instance[name=mac-web]",
+  "value": null
+ },
+ {
+  "device": "leaf2",
+  "op": "delete",
+  "path": "/tunnel-interface[name=vxlan1]/vxlan-interface[index=100]",
+  "value": null
+ }
+]
