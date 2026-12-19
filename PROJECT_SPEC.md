@@ -20,7 +20,7 @@ An AI change agent that runs a Nokia SR Linux EVPN-VXLAN fabric through MCP, coo
 2. Work one phase at a time. Prompt pattern: "Implement Phase N of PROJECT_SPEC.md using my skills as Section 0 says. Run the phase check and show me the output."
 3. A phase is done only when its check passes (`make check-pN`). Do not start Phase N+1 on a failing check. Commit after each passing check (`phase N: <title>`) and push.
 4. Every version in Section 4.2 was verified on December 17, 2026 (PyPI, git tags of the upstream repos, vendor docs, a uv resolution run for Python 3.14, and an import and code generation test). Do not upgrade anything mid-build. If a pin stops installing, record the change in `docs/decisions.md`.
-5. **[verify]** marks a device behavior that no document settles, so only a running node can answer it. After a second research pass on December 17, 2026, three remain, all in Phase 4 (Appendix B.2). Claude Code tests each one where it appears, records the answer in `docs/decisions.md`, and uses the listed fallback if needed.
+5. **[verify]** marks a device behavior that no document settles, so only a running node can answer it. After a second research pass on December 17, 2026, four remain, three in Phase 4 and one in Phase 7 (Appendix B.2). Claude Code tests each one where it appears, records the answer in `docs/decisions.md`, and uses the listed fallback if needed.
 6. **[YANG 26.7.2]** marks a config or state path read from Nokia's official YANG models at tag v26.7.2 (github.com/nokia/srlinux-yang-models, rendered with `pyang -f tree`). Treat these as exact; the Phase 2 and Phase 3 checks still prove them on the live node.
 7. **[verified by experiment]** marks something I ran during research (gNMI stub generation from the OpenConfig protos, a commit-confirmed SetRequest built with those stubs, SDK API names, the `AuthSettings` and `AccessToken` fields in mcp 2.3.0, dependency resolution).
 8. MUST means required for the phase check. SHOULD means strongly recommended. MAY means optional.
@@ -63,7 +63,7 @@ Skills that do not apply here, so do not force them: `network-config-validation`
 7. Demo scenarios, README outline, resume bullets, interview talking points
 8. Local `CLAUDE.md`, `.gitignore`
 9. Appendix A: change scenario corpus
-10. Appendix B: watch outs, research results and the three lab-only items, troubleshooting
+10. Appendix B: watch outs, research results and the four lab-only items, troubleshooting
 11. Appendix C: decision log
 12. Appendix D: cost estimate
 13. Appendix E: references
@@ -246,7 +246,7 @@ Each JSON-RPC `set` builds a private candidate, applies all commands in the requ
 
 MCP (2026-07-28, Streamable HTTP, stateless) connects each agent to its tools. A2A (1.0, JSON-RPC binding) connects the operator to the change agent and the change agent to the verifier. The protocol details are the same as in Agent-Traffic-Gateway; the parts that matter here:
 
-1. MCP tool annotations: every tool declares `read_only_hint` or `destructive_hint`. The read-write server is the only one with destructive tools.
+1. MCP tool annotations: every tool declares all four hints (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) as explicit booleans, plus a title (Section 3.12). Each hint is optional in the MCP spec and its default is the cautious or permissive guess (read-only false, destructive true, idempotent false, open world true), so a missing hint misdescribes most tools, and MCP scanners and app directories flag or reject tools with any hint missing. The read-write server is the only one with destructive tools.
 2. MCP bearer tokens: the SDK's `TokenVerifier` hook returns an `AccessToken` with `client_id`, `scopes` and `resource` (the server the token was issued for, as in RFC 8707). Each server requires its scope (`fabric:read`, `fabric:write`, `probe:run`) and, with `validate_token_resource`, refuses tokens issued for another server.
 3. A2A task states drive the change lifecycle: `TASK_STATE_WORKING` while planning, `TASK_STATE_INPUT_REQUIRED` while waiting for approval (the SDK's `TaskUpdater.requires_input`), `TASK_STATE_COMPLETED` when confirmed, `TASK_STATE_FAILED` when rolled back, `TASK_STATE_REJECTED` when blocked by a guardrail or the operator.
 4. The operator continues an `INPUT_REQUIRED` task by sending a new message with the same `taskId` and `contextId`.
@@ -518,27 +518,40 @@ Change record (`run/changes/<change_id>/record.json`, one file per change, appen
 
 ### 3.12 MCP servers and tools
 
-All three are `MCPServer` instances served with `streamable_http_app` on 127.0.0.1, with `TransportSecuritySettings` allowing only `127.0.0.1` and `127.0.0.1:*`, and a `TokenVerifier` that maps static tokens from `.secrets/` to a client id and scopes.
+All three are `MCPServer` instances served with `streamable_http_app` on 127.0.0.1, with `TransportSecuritySettings` allowing only `127.0.0.1` and `127.0.0.1:*`, and a `TokenVerifier` that maps static tokens from `.secrets/` to a client id and scopes. Each server also sets `name`, `title`, `version` (the package version) and one or two sentences of `instructions` saying what it does and that writes need an approval token.
 
-| Server | Tool | Annotation | Purpose |
-|---|---|---|---|
-| fabric-ro (8202, scope `fabric:read`) | `list_devices` | read-only | Inventory from the source of truth |
-| | `list_services` | read-only | Services in the source of truth and on the devices |
-| | `get_state` | read-only | gNMI Get for one device and one allow-listed path pattern |
-| | `bgp_summary` | read-only | Session table for one device |
-| | `evpn_service_status` | read-only | C3, C5 inputs for one service |
-| | `snapshot` | read-only | Fabric snapshot (for baselines and C7), returns an id |
-| | `diff_changeset` | read-only | JSON-RPC `diff` of a stored plan against running (P3, C1, drift) |
-| | `pending_commits` | read-only | Whether a device has an ongoing confirmed commit |
-| fabric-rw (8201, scope `fabric:write`) | `plan_change` | not destructive | Render, P1, P2, diffs; stores the plan, returns plan id and hash |
-| | `apply_change` | destructive | Requires an approval token minted by the change agent's state machine for that plan hash; gNMI Set with Commit Confirmed per device |
-| | `confirm_change` | destructive | Commit confirm on every device of the change |
-| | `cancel_change` | destructive | Commit cancel on every device of the change |
-| | `extend_change` | destructive | Set a new rollback duration (once, at most 300 s) |
-| probe (8203, scope `probe:run`) | `ping` | read-only | `docker exec clab-vca-<host> ping -c 3 -W 1 <target>` for allow-listed hosts and targets only |
-| | `continuous_ping` | read-only | Background ping with loss count for drains, returns a handle |
+Every tool declares a title and all four annotation hints as explicit booleans. The MCP spec (2025-11-25 and 2026-07-28) makes each hint optional with a default of readOnlyHint false, destructiveHint true, idempotentHint false and openWorldHint true, and says clients must treat hints as untrusted. A missing hint therefore tells a client the wrong thing about most of these tools, and MCP quality scanners and app directories flag or reject a tool with any hint missing (Agent-Traffic-Gateway was flagged for exactly this). In mcp 2.3.0 the Python fields are snake_case (`read_only_hint`) and go on the wire as camelCase (`readOnlyHint`); a field left at `None` is dropped from `tools/list` [verified by experiment].
 
-Rules: no tool accepts a free-form device path for writes. `get_state` only takes path patterns from `src/vca/paths.py`. The approval token for `apply_change` is an HMAC over (change id, plan hash) with a key only the change agent holds, so a model that somehow reached the write server still could not apply an unapproved plan.
+openWorld is false for every tool: each one touches only the lab devices and hosts named in the source of truth.
+
+| Server | Tool | Title | readOnly | destructive | idempotent | openWorld | Purpose and why the hints are what they are |
+|---|---|---|---|---|---|---|---|
+| fabric-ro (8202, scope `fabric:read`) | `list_devices` | List fabric devices | true | false | true | false | Inventory from the source of truth |
+| | `list_services` | List services | true | false | true | false | Services in the source of truth and on the devices |
+| | `get_state` | Read device state | true | false | true | false | gNMI Get for one device and one allow-listed path pattern |
+| | `bgp_summary` | BGP summary | true | false | true | false | Session table for one device |
+| | `evpn_service_status` | EVPN service status | true | false | true | false | C3 and C5 inputs for one service |
+| | `snapshot` | Take a fabric snapshot | false | false | false | false | Reads every device and stores the snapshot under `run/`, returning an id. It never writes to a device, but it adds a file and each call makes a new one, so it is not read-only or idempotent. Not given to any brain |
+| | `diff_changeset` | Diff a plan against running | true | false | true | false | JSON-RPC `diff` of a stored plan against running (P3, C1, drift). The device computes it in a private candidate and discards it |
+| | `pending_commits` | Show pending commits | true | false | true | false | Whether a device has an ongoing confirmed commit (`/system/configuration/commit` status) |
+| fabric-rw (8201, scope `fabric:write`) | `plan_change` | Plan a change | false | false | false | false | Render, P1, P2 and diffs; stores the plan under `run/` and returns plan id and hash. No device config changes (validate and diff use private candidates) |
+| | `apply_change` | Apply a change | false | true | false | false | Needs the approval token for that plan hash; gNMI Set with Commit Confirmed on each device. Can replace and delete config. The token is single-use, so a repeat call is refused rather than replayed |
+| | `confirm_change` | Confirm a change | false | true | true | false | Commit confirm on every device of the change, which makes it permanent, deletions included. A repeat call on a confirmed change returns the same record and sends nothing |
+| | `cancel_change` | Cancel a change | false | true | true | false | Commit cancel on every device of the change, which removes it. A repeat call on a cancelled or rolled-back change returns the same record and sends nothing |
+| | `extend_change` | Extend the rollback window | false | false | false | false | Sets a new rollback duration once, at most 300 s; a second call is refused. It changes only the timer, never config |
+| probe (8203, scope `probe:run`) | `ping` | Ping between lab hosts | true | false | true | false | `docker exec clab-vca-<host> ping -c 3 -W 1 <target>` for allow-listed hosts and targets only |
+| | `continuous_ping` | Start a continuous ping | false | false | false | false | Starts a background ping at 100 ms for `duration_s` (1 to 600) and returns a handle. It stops on its own; at most 4 run at once. Each call starts a new run |
+| | `ping_result` | Read a continuous ping | true | false | true | false | Sent, received and lost counts for a handle, so far or final |
+
+Rules:
+
+1. One catalog: `src/vca/mcp_servers/catalog.py` holds this table (server, name, title, four hints). Every `@server.tool(...)` takes its `title=` and `annotations=` from the catalog, and the same title also goes in `ToolAnnotations.title` for clients that only read that one. Never write a hint inline.
+2. A static tool surface: each server is its own module (`fabric_ro.py`, `fabric_rw.py`, `probe.py`) and registers every tool with a decorator at module top level. No `.tool(` call inside an `if`, a loop or a function, and no tool that exists only behind a flag or an environment variable. A source scanner and a client calling `tools/list` must both see the same complete set. Shared code (device clients, the path allow-list) lives in `fabric_common.py`, which registers nothing.
+3. Every tool has a one-line description (the first docstring line), a description on every argument (`Annotated[..., Field(description=...)]`) and a pydantic return model, so `tools/list` carries an `outputSchema` and every result carries `structuredContent`.
+4. Expected failures (a path pattern not in `paths.py`, a refused approval token, a device error) raise `mcp.server.mcpserver.exceptions.ToolError` with a short reason. The client gets a result with `isError: true` and that text, so the model can read it. Any other exception reaches the client only as "Error executing tool <name>", so a crash never leaks device output or secrets [verified by experiment on mcp 2.3.0].
+5. `confirm_change` and `cancel_change` read the change record first and return it unchanged if it is already `CONFIRMED`, `ROLLED_BACK` or `ROLLED_BACK_BY_DEVICE`. That is what makes their idempotent hint true.
+6. No tool accepts a free-form device path for writes. `get_state` only takes path patterns from `src/vca/paths.py`. The approval token for `apply_change` is an HMAC over (change id, plan hash) with a key only the change agent holds, so a model that somehow reached the write server still could not apply an unapproved plan.
+7. `diff_changeset` runs as `vca-ro`, whose role only reads [verify that a read-only role may run the JSON-RPC `diff` method; fallback: compute the diff in code instead, from a gNMI Get of the affected paths compared against the rendered ChangeSet, so fabric-ro stays read-only; record it in `docs/decisions.md`].
 
 ### 3.13 A2A agents and message contracts
 
@@ -634,7 +647,7 @@ Verified-Change-Agent/
       jsonrpc.py                  get, validate, diff, set, cli
       tx.py                       multi-device confirmed transaction, locks, reconciliation
     checks/                       precheck.py (P1 to P5), postcheck.py (C1 to C7), snapshot.py, policy.py
-    mcp_servers/                  fabric.py (ro and rw by flag), probe.py, auth.py
+    mcp_servers/                  catalog.py, fabric_common.py, fabric_ro.py, fabric_rw.py, probe.py, auth.py
     agents/
       change/                     app.py, executor.py, statemachine.py, records.py, approval.py
       verifier/                   app.py, executor.py
@@ -1000,14 +1013,15 @@ PASS: all hold. FAIL: otherwise.
 **Tasks:**
 
 1. `mcp_servers/auth.py`: a `TokenVerifier` that looks up the bearer token in `.secrets/mcp_tokens.json` (constant-time compare) and returns an `AccessToken` with `client_id`, `scopes` and `resource` set to that server's own MCP URL, for example `http://127.0.0.1:8202/mcp`. `AuthSettings` per server [verified by experiment on mcp 2.3.0]: `issuer_url` and `resource_server_url` are the only required fields (a lab `issuer_url` such as `http://127.0.0.1:8202` is fine, no authorization server runs), `resource_server_url` = the same MCP URL, `required_scopes` = that server's scope, and `validate_token_resource=True`. Without that last flag mcp 2.3.0 logs a deprecation warning and does not check `AccessToken.resource` at all; with it, a token issued for one server is refused by the others, which is the point. `/mcp` is MCPServer's default `streamable_http_path`.
-2. `mcp_servers/fabric.py`: one module, two roles (`--role ro` on 8202 with the `vca-ro` device user, `--role rw` on 8201 with `vca-rw`). Tools exactly as Section 3.12, each with `ToolAnnotations` (`read_only_hint` or `destructive_hint`). `get_state` refuses any path pattern not in `paths.py`.
+2. `mcp_servers/catalog.py` first (the Section 3.12 table as data), then `fabric_common.py`, `fabric_ro.py` (8202, device user `vca-ro`) and `fabric_rw.py` (8201, device user `vca-rw`). Tools exactly as Section 3.12, each registered at module top level with `title=` and a full `ToolAnnotations` (all four hints and the title) from the catalog, argument descriptions and a pydantic return model. `get_state` raises `ToolError` for any path pattern not in `paths.py`.
 3. `apply_change` verifies the approval token: HMAC-SHA256 over `change_id|plan_hash` with `.secrets/approval_key`, compared in constant time.
-4. `mcp_servers/probe.py` on 8203 wrapping `checks/probe.py`.
-5. Transport security on all three: `TransportSecuritySettings` with `allowed_hosts=["127.0.0.1", "127.0.0.1:*"]`, bind to 127.0.0.1.
-6. `make services-up` and `services-down`.
-7. Run `app-security-review` on the three servers and fix its findings. Optional demo D10: register fabric-ro in Claude Code: `claude mcp add --transport http vca-fabric-ro http://127.0.0.1:8202/mcp --header "Authorization: Bearer <the Claude Code token for fabric-ro>"`. Options go before the name and the URL comes last. Leave the scope at the default `local`, which stores the entry in `~/.claude.json` outside the repo; never use `--scope project`, because that writes `.mcp.json` into the repo with the token in it. Give Claude Code its own read-only token (its own `client_id`), never the agents' tokens and never a fabric-rw token. Then run `security-scan` on the Claude Code configuration.
+4. `mcp_servers/probe.py` on 8203 wrapping `checks/probe.py`: `ping`, `continuous_ping` (bounded by `duration_s`, at most 4 at once) and `ping_result`.
+5. `tests/unit/test_mcp_tool_metadata.py`, test first. For each server, call `await server.list_tools()` and dump each tool with `model_dump(by_alias=True, exclude_none=True)`, exactly what goes on the wire. Assert: the tool names equal the catalog's set for that server; each tool has `title`, `description`, `outputSchema`, and an `annotations` object holding all four hint keys with boolean values equal to the catalog; every `inputSchema` property has a `description`; no tool has `readOnlyHint` true together with `destructiveHint` true. A second test parses `src/vca/mcp_servers/*.py` with `ast` and fails if any `.tool(` call sits inside an `if`, `for`, `while`, `try` or function body. Both run in CI with no Docker.
+6. Transport security on all three: `TransportSecuritySettings` with `allowed_hosts=["127.0.0.1", "127.0.0.1:*"]`, bind to 127.0.0.1.
+7. `make services-up` and `services-down`.
+8. Run `app-security-review` on the three servers and fix its findings. Optional demo D10: register fabric-ro in Claude Code: `claude mcp add --transport http vca-fabric-ro http://127.0.0.1:8202/mcp --header "Authorization: Bearer <the Claude Code token for fabric-ro>"`. Options go before the name and the URL comes last. Leave the scope at the default `local`, which stores the entry in `~/.claude.json` outside the repo; never use `--scope project`, because that writes `.mcp.json` into the repo with the token in it. Give Claude Code its own read-only token (its own `client_id`), never the agents' tokens and never a fabric-rw token. Then run `security-scan` on the Claude Code configuration.
 
-**Files:** `src/vca/mcp_servers/*.py`, `tests/unit/test_mcp_auth.py`, `tests/sim/test_mcp_tools.py`, `tests/lab/test_p7_mcp.py`.
+**Files:** `src/vca/mcp_servers/{catalog,fabric_common,fabric_ro,fabric_rw,probe,auth}.py`, `tests/unit/test_mcp_auth.py`, `tests/unit/test_mcp_tool_metadata.py`, `tests/sim/test_mcp_tools.py`, `tests/lab/test_p7_mcp.py`.
 
 **Watch outs:**
 
@@ -1015,6 +1029,8 @@ PASS: all hold. FAIL: otherwise.
 2. Tool results include evidence, which may contain device output. Never include credentials, tokens or the approval key in a result or an error.
 3. MCP SDK client calls have no timeout by default. Set them in every client (Section 3.16).
 4. Tool names and descriptions are part of the attack surface (tool poisoning, from your first project). Keep descriptions short and factual.
+5. `MCPServer.call_tool()` called in-process raises `ToolError` instead of returning `isError`; only the protocol handler turns it into a result. Test error results through a client session (sim tests), not by calling `call_tool()` directly.
+6. Hints are for clients, not security. The scopes, the approval token and the RBAC roles are what stop a write; never relax one of them because a hint says read-only.
 
 **Check: `make check-p7`** runs the unit and sim tests and `uv run pytest -m lab tests/lab/test_p7_mcp.py`:
 
@@ -1022,7 +1038,8 @@ PASS: all hold. FAIL: otherwise.
 2. No token: 401. The fabric-ro token sent to fabric-rw: 401 (issued for another resource). A test token issued for fabric-rw but holding only `fabric:read`: 403 (missing scope). The test token lives in a test fixture, never in `.secrets/`.
 3. `get_state` with a path outside `paths.py` returns a tool error, not data.
 4. `apply_change` with a wrong or missing approval token is refused and no device shows a pending commit.
-5. `tools/list` on fabric-ro shows no tool with `destructive_hint` true.
+5. `tools/list` over HTTP on each of the three servers returns exactly the catalog's tools, each with a title, all four hints as booleans and an `outputSchema`; fabric-ro and probe have no tool with `destructiveHint` true.
+6. `diff_changeset` works as `vca-ro` on the lab, or the fallback in Section 3.12 rule 7 is in place and recorded.
 
 PASS: all hold. FAIL: otherwise.
 
@@ -1091,7 +1108,7 @@ PASS: items 1 to 4 hold (5 passes or is skipped). FAIL: otherwise.
 1. `corpus/scenarios/*.yaml` (Appendix A) with fields: `id`, `title`, `request` (the scripted sentence), `env` (fault switches), `approval` (`approve`, `reject`, `wrong_hash`, `none`), `action` (for example `kill_change_agent_after_apply`, `manual_edit`), `expect.final_state`, `expect.checks` (which must fail or pass), `expect.device_writes` (true or false), `expect.baseline_after` (true or false).
 2. `corpus/runner.py` with the lab backend: `vca reset`, restart services, then run scenarios in order (some build on earlier ones; `requires` lists them), collect the change record, the device commit history and a final snapshot.
 3. `corpus/scorer.py`: PASS when the final state, the failed and passed checks, device writes and the baseline-after flag all match.
-4. Drain metrics: during S04 a continuous ping h1 to h2 at 100 ms runs from before the drain until after confirm; record lost packets.
+4. Drain metrics: during S06 a `continuous_ping` h1 to h2 at 100 ms (`duration_s` long enough to cover the rollback window) starts before the drain; read it with `ping_result` after confirm and record lost packets.
 5. Drift: S16 changes a description on leaf2 through `docker exec clab-vca-leaf2 sr_cli` and expects `vca drift` to report leaf2 and the path.
 6. Timing metrics per confirmed change: intent to plan, plan to approval, apply to verdict, verdict to confirm.
 7. Stretch: `l3_out` intent with wan1. Use `network-bgp-diagnostics` on the FRR side if the session does not come up. Not part of the 16 scenarios.
@@ -1153,7 +1170,7 @@ PASS: items 1 to 4 hold (5 passes or is skipped). FAIL: otherwise.
 1. Line coverage: 90% or more for `vca.device.pathparse`, `vca.render`, `vca.changeset`, `vca.checks.policy` and `vca.agents.change.statemachine`; 80% or more for the package overall (without `_gen`).
 2. `ruff check` and `ruff format --check` clean.
 3. Every guardrail reason code and every check id appears in at least one unit test and one scenario.
-4. A unit test asserts that the model-facing tool list of every brain contains no destructive tool.
+4. A unit test asserts that every MCP tool in the model-facing tool list of every brain has `readOnlyHint` true and `destructiveHint` false in the catalog (`submit_intent` is the only other tool), and that `tests/unit/test_mcp_tool_metadata.py` passes.
 5. The import-boundary test for the verifier (Phase 8).
 
 ### 6.3 GitHub Actions (`.github/workflows/ci.yml`)
@@ -1209,7 +1226,7 @@ Start from `make lab-down lab-up services-up` and `vca reset`. Keep a second ter
 3. Demo image: a change record view (D1) next to the rollback in D3.
 4. Architecture diagram and the lifecycle sequence (Section 2.7).
 5. Topology and addressing.
-6. Guardrails and checks tables (Sections 3.9, 3.10).
+6. Guardrails and checks tables (Sections 3.9, 3.10), and the MCP tool table with titles and all four hints, generated from `catalog.py` so it never drifts from the code.
 7. Results: the 16-scenario matrix, timings, drain loss, versions.
 8. Quick start: prerequisites, `make secrets startup lab-up services-up`, the D1 commands.
 9. Design decisions (top five from Appendix C).
@@ -1387,7 +1404,7 @@ Case-insensitive, whitespace-tolerant. Anything else is refused with "I can only
 23. Startup configs contain passwords. They live in `run/startup/`, which is gitignored.
 24. The simulator proves the workflow, not EVPN. Keep that sentence in the README.
 
-### B.2 Research results (December 17, 2026) and the three lab-only items
+### B.2 Research results (December 17 to 19, 2026) and the four lab-only items
 
 Everything the first draft left open, and how it was settled:
 
@@ -1406,14 +1423,17 @@ Everything the first draft left open, and how it was settled:
 | Confirmed commit concurrency | One active commit; a second commit or a plain Set gets `FAILED_PRECONDITION`; revert on timeout | OpenConfig commit-confirmed spec and gnmi_ext.proto v0.14.1 |
 | Minimal `AuthSettings` | `issuer_url` and `resource_server_url` required; set `validate_token_resource=True` and `AccessToken.resource` | Ran it on mcp 2.3.0 |
 | `claude mcp add` for HTTP | `claude mcp add --transport http <name> <url> --header "Authorization: Bearer ..."`, default scope `local` | Claude Code MCP docs |
+| MCP tool annotations | All four hints are optional with defaults readOnly false, destructive true, idempotent false, openWorld true; mcp 2.3.0 drops any hint left at `None` from `tools/list`, so every hint is set explicitly (Section 3.12) | MCP spec 2025-11-25 and 2026-07-28 schema; ran it on mcp 2.3.0 |
+| Tool errors in mcp 2.3.0 | `ToolError` becomes an `isError` result with its message; any other exception shows only "Error executing tool <name>" | Read and ran mcp 2.3.0 |
 
-Only a running device can answer these three. Each has a check that records the answer:
+Only a running device can answer these four. Each has a check that records the answer:
 
 | Item | Phase and check | Fallback |
 |---|---|---|
 | SR Linux returns `FAILED_PRECONDITION` (as the OpenConfig spec says) for a second commit and for a plain Set while a commit is pending | Phase 4, check 7 | Map whatever code it returns to the `aborted` exception; the fabric lock already prevents the case |
 | A gNMI commit-confirmed Set shows up as `status unconfirmed` in `/system/configuration/commit` | Phase 4, check 7 | Reconcile on config comparison alone |
 | `vca-rw` may run `tools system configuration confirmed-accept` with `/system` set to read | Phase 4, task 6 (fallback path only) | Add `rule "/system configuration" action write` |
+| `vca-ro` (read-only role) may run the JSON-RPC `diff` method for `diff_changeset` | Phase 7, check 6 | Compute the diff in code from a gNMI Get, so fabric-ro stays read-only |
 
 ### B.3 Troubleshooting
 
@@ -1492,5 +1512,5 @@ Prices for `claude-haiku-5-5`: 0.10 USD per million input tokens, 0.50 USD per m
 | Short local CLAUDE.md, `.gitignore` excluding it | Section 8 |
 | Use of the installed skills | Section 0, CLAUDE.md, and named in the phases where they apply |
 | Every phase ends with a check you can run | Section 5 summary table |
-| Versions verified | Section 4.2 and Appendix B.2; paths come from the official 26.7.2 YANG, and the three device behaviors no document settles each have a check and a fallback |
+| Versions verified | Section 4.2 and Appendix B.2; paths come from the official 26.7.2 YANG, and the four device behaviors no document settles each have a check and a fallback |
 | The topology table matches the diagram | Checked with a script while writing this spec, and enforced from Phase 2 by `tests/unit/test_sot_consistency.py` |
