@@ -33,18 +33,32 @@ else
   report FAIL "SSSE3" "missing from /proc/cpuinfo; SR Linux will not deploy"
 fi
 
-# 3. Memory (MemAvailable, in kB)
+# 3. Memory (MemAvailable, in kB). Memory the running vca lab already uses counts as available,
+# so the check gives the same answer with the lab up (docker stats shows 0B for SR Linux nodes).
 avail_kb=$(awk '$1 == "MemAvailable:" {print $2}' /proc/meminfo)
+lab_kb=0
+if $docker_ok; then
+  for pid in $(docker ps -q --filter label=containerlab=vca | xargs -r docker inspect -f '{{.State.Pid}}'); do
+    cg=$(awk -F: '$1 == "0" {print $3}' "/proc/$pid/cgroup" 2>/dev/null)
+    f="/sys/fs/cgroup$cg/memory.current"
+    if [ -n "$cg" ] && [ -r "$f" ]; then lab_kb=$((lab_kb + $(<"$f") / 1024)); fi
+  done
+fi
 if [ -z "$avail_kb" ]; then
   report FAIL "Memory" "MemAvailable not found in /proc/meminfo"
 else
+  avail_kb=$((avail_kb + lab_kb))
   avail_gib=$(awk -v kb="$avail_kb" 'BEGIN {printf "%.1f", kb / 1048576}')
+  note=""
+  if [ "$lab_kb" -gt 0 ]; then
+    note=" (includes $(awk -v kb="$lab_kb" 'BEGIN {printf "%.1f", kb / 1048576}') GiB in use by the vca lab)"
+  fi
   if [ "$avail_kb" -ge $((10 * 1048576)) ]; then
-    report PASS "Memory" "${avail_gib} GiB available"
+    report PASS "Memory" "${avail_gib} GiB available${note}"
   elif [ "$avail_kb" -ge $((6 * 1048576)) ]; then
-    report WARN "Memory" "${avail_gib} GiB available (6 to 10 GiB): use the mini profile"
+    report WARN "Memory" "${avail_gib} GiB available (6 to 10 GiB): use the mini profile${note}"
   else
-    report FAIL "Memory" "${avail_gib} GiB available, below 6 GiB"
+    report FAIL "Memory" "${avail_gib} GiB available, below 6 GiB${note}"
   fi
 fi
 

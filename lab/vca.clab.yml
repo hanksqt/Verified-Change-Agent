@@ -1,0 +1,92 @@
+# Containerlab topology, full profile. sot/fabric.yaml is the source of truth;
+# tests/unit/test_sot_consistency.py fails if this file drifts from it.
+# Startup configs come from `make startup` (run/startup/, gitignored: they hold passwords).
+# Hosts keep their default route on eth0 (management); tenant routes go via the anycast gateway.
+name: vca
+
+mgmt:
+  network: vca-mgmt
+  ipv4-subnet: 172.20.30.0/24
+
+topology:
+  nodes:
+    spine1:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux:26.7.2
+      mgmt-ipv4: 172.20.30.11
+      startup-config: ../run/startup/spine1.cli
+    spine2:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux:26.7.2
+      mgmt-ipv4: 172.20.30.12
+      startup-config: ../run/startup/spine2.cli
+    leaf1:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux:26.7.2
+      mgmt-ipv4: 172.20.30.21
+      startup-config: ../run/startup/leaf1.cli
+    leaf2:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux:26.7.2
+      mgmt-ipv4: 172.20.30.22
+      startup-config: ../run/startup/leaf2.cli
+    leaf3:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux:26.7.2
+      mgmt-ipv4: 172.20.30.23
+      startup-config: ../run/startup/leaf3.cli
+    wan1:
+      kind: frr
+      image: quay.io/frrouting/frr:containerlab-10.7.1
+      mgmt-ipv4: 172.20.30.31
+      startup-config: ../run/startup/wan1.conf
+      daemons: [bgpd]
+    h1:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:v0.10.0
+      mgmt-ipv4: 172.20.30.41
+      exec:
+        - ip link add link eth1 name eth1.100 type vlan id 100
+        - ip addr add 10.100.0.11/24 dev eth1.100
+        - ip link set eth1.100 up
+        - ip route add 10.200.0.0/24 via 10.100.0.1
+    h2:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:v0.10.0
+      mgmt-ipv4: 172.20.30.42
+      exec:
+        - ip link add link eth1 name eth1.100 type vlan id 100
+        - ip addr add 10.100.0.12/24 dev eth1.100
+        - ip link set eth1.100 up
+        - ip route add 10.200.0.0/24 via 10.100.0.1
+    h3:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:v0.10.0
+      mgmt-ipv4: 172.20.30.43
+      exec:
+        - ip link add link eth1 name eth1.200 type vlan id 200
+        - ip addr add 10.200.0.13/24 dev eth1.200
+        - ip link set eth1.200 up
+        - ip route add 10.100.0.0/24 via 10.200.0.1
+    h4:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:v0.10.0
+      mgmt-ipv4: 172.20.30.44
+      exec:
+        - ip link add link eth1 name eth1.200 type vlan id 200
+        - ip addr add 10.200.0.14/24 dev eth1.200
+        - ip link set eth1.200 up
+        - ip route add 10.100.0.0/24 via 10.200.0.1
+
+  links:
+    - endpoints: ["spine1:e1-1", "leaf1:e1-49"]  # L1 underlay
+    - endpoints: ["spine1:e1-2", "leaf2:e1-49"]  # L2 underlay
+    - endpoints: ["spine1:e1-3", "leaf3:e1-49"]  # L3 underlay
+    - endpoints: ["spine2:e1-1", "leaf1:e1-50"]  # L4 underlay
+    - endpoints: ["spine2:e1-2", "leaf2:e1-50"]  # L5 underlay
+    - endpoints: ["spine2:e1-3", "leaf3:e1-50"]  # L6 underlay
+    - endpoints: ["leaf1:e1-1", "h1:eth1"]  # L7 host
+    - endpoints: ["leaf2:e1-1", "h2:eth1"]  # L8 host
+    - endpoints: ["leaf3:e1-1", "h3:eth1"]  # L9 host
+    - endpoints: ["leaf1:e1-2", "h4:eth1"]  # L10 host
+    - endpoints: ["leaf3:e1-10", "wan1:eth1"]  # L11 l3out

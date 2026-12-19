@@ -34,7 +34,8 @@ dev = [
 ]
 
 # Each CLI is added in the phase that creates its module (docs/decisions.md, row 21).
-# [project.scripts]
+[project.scripts]
+vca-lab = "vca.cli.vca_lab:app"
 
 [build-system]
 requires = ["uv_build>=0.13.15,<0.14"]

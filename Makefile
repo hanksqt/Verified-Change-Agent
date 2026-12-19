@@ -6,7 +6,10 @@ GEN := src/vca/device/_gen
 UPSTREAM_IMPORT := import "github.com/openconfig/gnmi/proto/gnmi_ext/gnmi_ext.proto";
 LOCAL_IMPORT := import "vca/device/_gen/gnmi_ext.proto";
 
-.PHONY: sync protos lint test ci check-p0 check-p1
+.PHONY: sync protos lint test ci secrets startup lab-up lab-up-mini lab-down check-p0 check-p1 check-p2
+
+TOPO := lab/vca.clab.yml
+MINI := lab/vca-mini.clab.yml
 
 sync:
 	uv sync --locked
@@ -29,6 +32,24 @@ lint:
 test:
 	uv run pytest -m "unit or sim"
 
+secrets:
+	uv run vca-lab secrets
+
+startup:
+	uv run vca-lab startup
+
+lab-up: secrets startup
+	containerlab deploy -t $(TOPO) --reconfigure
+	bash scripts/wait-gnmi.sh $(TOPO)
+
+lab-up-mini: secrets startup
+	containerlab deploy -t $(MINI) --reconfigure
+	bash scripts/wait-gnmi.sh $(MINI)
+
+# Both topologies use the lab name vca, so this removes either one.
+lab-down:
+	containerlab destroy -t $(TOPO) --cleanup
+
 # Section 6.3 steps 7 and 8 (e2e_sim, corpus) join when their code exists (docs/decisions.md, row 22).
 ci: lint protos test
 
@@ -41,3 +62,9 @@ check-p1:
 	$(MAKE) lint
 	uv run pytest -m unit
 	git check-ignore -q CLAUDE.md
+
+# VCA_PROFILE=mini when the mini lab is up.
+check-p2:
+	uv run pytest -m unit tests/unit/test_sot.py tests/unit/test_sot_consistency.py \
+		tests/unit/test_render_baseline.py tests/unit/test_vca_lab.py
+	uv run pytest -m lab tests/lab/test_p2_fabric.py

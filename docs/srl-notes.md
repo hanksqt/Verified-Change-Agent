@@ -1,0 +1,36 @@
+# SR Linux notes
+
+What was tried on a live SR Linux 26.7.2 node, and what came of it. Newest first.
+
+## Phase 2 (December 19, 2026)
+
+Scratch node: `containerlab deploy` of a one-node topology (`kind: nokia_srlinux`, image
+`ghcr.io/nokia/srlinux:26.7.2`, default type), then `docker exec -i clab-scratch-srl sr_cli` with the lines on
+stdin between `enter candidate private name <n>` and `commit validate` / `discard now`.
+
+- The leaf1 lines of Section 3.5.1 (now `tests/fixtures/startup/leaf1.cli`) passed `commit validate` and then
+  `commit now`. The spine1 lines (`tests/fixtures/startup/spine1.cli`) passed `commit validate` after
+  `tools system configuration checkpoint clab-initial revert`. Validating spine lines on top of committed leaf
+  lines fails with `vlan tagging true inconsistent with subinterface 0`, which is the two roles disagreeing on
+  `ethernet-1/1`, not a bad line.
+- Every file `vca-lab startup` renders (spine1, spine2, leaf1, leaf2, leaf3) passed `commit validate` on the
+  scratch node before the lab first booted.
+- Policy match syntax in 26.7.2 is `statement 10 match prefix prefix-set <name>`; `export-policy` and
+  `import-policy` are leaf-lists (`[export-loopbacks]`).
+- Role rules: `rule / action write` unquoted, `rule "/system" action read` and `rule "/network-instance mgmt"
+  action read` quoted, all accepted.
+- gNMI as `vca-ro` (password in `GNMIC_PASSWORD`, TLS verified with the lab CA): Capabilities and Get work; a
+  Set is refused with `No authorization to execute command`.
+- gNMI as `vca-rw`: a commit-confirmed Set on `/system/information/location` is refused with
+  `code = PermissionDenied`. A commit-confirmed Set on `/interface[name=ethernet-1/3]/description` succeeds,
+  and `gnmic set --commit-cancel --commit-id <id>` removes it again.
+- `ping 10.0.0.1 network-instance default -c 1 -I 10.0.0.1` works from `sr_cli`.
+- `show network-instance default route-table ipv4-unicast prefix ...` is not valid CLI in 26.7.2; read the route
+  over gNMI instead: `/network-instance[name=default]/route-table/ipv4-unicast/route[ipv4-prefix=<p>]` (partial
+  key, returns `{"route": [...]}`) gives `next-hop-group`, and
+  `/network-instance[name=default]/route-table/next-hop-group[index=<id>]` (full key) returns the entry itself
+  with its `next-hop` list.
+- The FRR config was dry-run with `vtysh -C --config_dir <dir>` in the `frr:containerlab-10.7.1` image: our file
+  exits 0 with no line errors; a file with a misspelled command exits 2 and names the line.
+- Containerlab 0.83 starts a `clab-vca-<node>-netns` helper container per SR Linux node, also labeled
+  `containerlab=vca`, so a count of labeled containers is 15 for the full lab, not 10.

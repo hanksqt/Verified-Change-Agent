@@ -16,7 +16,36 @@ Not built yet. Section 3 of the spec has the design for now.
 
 ## Topology and addressing
 
-Not built yet (Phase 2).
+Two spines, three leaves, one FRR WAN router and four hosts, all from `sot/fabric.yaml` (Section 3 of the spec has the diagram). `lab/vca.clab.yml` starts all of them; `lab/vca-mini.clab.yml` starts spine1, leaf1, leaf2, h1 and h2 for a laptop with less memory. `tests/unit/test_sot_consistency.py` fails if these tables, the topology files or the source of truth disagree.
+
+| Node | Container | Kind | Image | Role | ASN | Loopback | mgmt IPv4 |
+|---|---|---|---|---|---|---|---|
+| spine1 | clab-vca-spine1 | `nokia_srlinux` | `ghcr.io/nokia/srlinux:26.7.2` | Spine, EVPN route reflector | 65100 | 10.0.1.1/32 | 172.20.30.11 |
+| spine2 | clab-vca-spine2 | `nokia_srlinux` | `ghcr.io/nokia/srlinux:26.7.2` | Spine, EVPN route reflector | 65100 | 10.0.1.2/32 | 172.20.30.12 |
+| leaf1 | clab-vca-leaf1 | `nokia_srlinux` | `ghcr.io/nokia/srlinux:26.7.2` | Server leaf, VTEP | 65101 | 10.0.0.1/32 | 172.20.30.21 |
+| leaf2 | clab-vca-leaf2 | `nokia_srlinux` | `ghcr.io/nokia/srlinux:26.7.2` | Server leaf, VTEP | 65102 | 10.0.0.2/32 | 172.20.30.22 |
+| leaf3 | clab-vca-leaf3 | `nokia_srlinux` | `ghcr.io/nokia/srlinux:26.7.2` | Border leaf, VTEP, L3-out | 65103 | 10.0.0.3/32 | 172.20.30.23 |
+| wan1 | clab-vca-wan1 | `frr` | `quay.io/frrouting/frr:containerlab-10.7.1` | External WAN router (stretch) | 65500 | 198.51.100.1/32 | 172.20.30.31 |
+| h1 | clab-vca-h1 | `linux` | `ghcr.io/srl-labs/network-multitool:v0.10.0` | Host, segment web | none | none | 172.20.30.41 |
+| h2 | clab-vca-h2 | `linux` | `ghcr.io/srl-labs/network-multitool:v0.10.0` | Host, segment web | none | none | 172.20.30.42 |
+| h3 | clab-vca-h3 | `linux` | `ghcr.io/srl-labs/network-multitool:v0.10.0` | Host, segment app | none | none | 172.20.30.43 |
+| h4 | clab-vca-h4 | `linux` | `ghcr.io/srl-labs/network-multitool:v0.10.0` | Host, segment app | none | none | 172.20.30.44 |
+
+| Link | Endpoint A | A address | Endpoint B | B address | Subnet | VLAN | Purpose |
+|---|---|---|---|---|---|---|---|
+| L1 | spine1:ethernet-1/1 | 192.168.11.2/30 | leaf1:ethernet-1/49 | 192.168.11.1/30 | 192.168.11.0/30 | none | underlay |
+| L2 | spine1:ethernet-1/2 | 192.168.12.2/30 | leaf2:ethernet-1/49 | 192.168.12.1/30 | 192.168.12.0/30 | none | underlay |
+| L3 | spine1:ethernet-1/3 | 192.168.13.2/30 | leaf3:ethernet-1/49 | 192.168.13.1/30 | 192.168.13.0/30 | none | underlay |
+| L4 | spine2:ethernet-1/1 | 192.168.21.2/30 | leaf1:ethernet-1/50 | 192.168.21.1/30 | 192.168.21.0/30 | none | underlay |
+| L5 | spine2:ethernet-1/2 | 192.168.22.2/30 | leaf2:ethernet-1/50 | 192.168.22.1/30 | 192.168.22.0/30 | none | underlay |
+| L6 | spine2:ethernet-1/3 | 192.168.23.2/30 | leaf3:ethernet-1/50 | 192.168.23.1/30 | 192.168.23.0/30 | none | underlay |
+| L7 | leaf1:ethernet-1/1 | trunk | h1:eth1 | 10.100.0.11/24 | 10.100.0.0/24 | 100 | host |
+| L8 | leaf2:ethernet-1/1 | trunk | h2:eth1 | 10.100.0.12/24 | 10.100.0.0/24 | 100 | host |
+| L9 | leaf3:ethernet-1/1 | trunk | h3:eth1 | 10.200.0.13/24 | 10.200.0.0/24 | 200 | host |
+| L10 | leaf1:ethernet-1/2 | trunk | h4:eth1 | 10.200.0.14/24 | 10.200.0.0/24 | 200 | host |
+| L11 | leaf3:ethernet-1/10 | 172.16.10.1/30 | wan1:eth1 | 172.16.10.2/30 | 172.16.10.0/30 | none | l3out |
+
+The overlay is iBGP AS 65000 (set with `local-as`) with both spines as route reflectors. Every uplink runs IP MTU 9000 so full-size VXLAN packets fit. No tenant service exists until the agent creates one.
 
 ## Guardrails and checks
 

@@ -1,0 +1,45 @@
+# Fabric inventory and addressing: PROJECT_SPEC.md Sections 3.2 to 3.4.
+lab: vca
+mgmt:
+  network: vca-mgmt
+  subnet: 172.20.30.0/24
+  host: 172.20.30.1
+overlay:
+  asn: 65000
+  cluster_id: 10.0.1.0
+
+devices:
+  spine1: {kind: nokia_srlinux, image: "ghcr.io/nokia/srlinux:26.7.2", role: "Spine, EVPN route reflector", asn: 65100, loopback: 10.0.1.1/32, mgmt: 172.20.30.11}
+  spine2: {kind: nokia_srlinux, image: "ghcr.io/nokia/srlinux:26.7.2", role: "Spine, EVPN route reflector", asn: 65100, loopback: 10.0.1.2/32, mgmt: 172.20.30.12}
+  leaf1: {kind: nokia_srlinux, image: "ghcr.io/nokia/srlinux:26.7.2", role: "Server leaf, VTEP", asn: 65101, loopback: 10.0.0.1/32, mgmt: 172.20.30.21}
+  leaf2: {kind: nokia_srlinux, image: "ghcr.io/nokia/srlinux:26.7.2", role: "Server leaf, VTEP", asn: 65102, loopback: 10.0.0.2/32, mgmt: 172.20.30.22}
+  leaf3: {kind: nokia_srlinux, image: "ghcr.io/nokia/srlinux:26.7.2", role: "Border leaf, VTEP, L3-out", asn: 65103, loopback: 10.0.0.3/32, mgmt: 172.20.30.23}
+  wan1: {kind: frr, image: "quay.io/frrouting/frr:containerlab-10.7.1", role: "External WAN router (stretch)", asn: 65500, loopback: 198.51.100.1/32, mgmt: 172.20.30.31}
+  h1: {kind: linux, image: "ghcr.io/srl-labs/network-multitool:v0.10.0", role: "Host, segment web", segment: web, mgmt: 172.20.30.41}
+  h2: {kind: linux, image: "ghcr.io/srl-labs/network-multitool:v0.10.0", role: "Host, segment web", segment: web, mgmt: 172.20.30.42}
+  h3: {kind: linux, image: "ghcr.io/srl-labs/network-multitool:v0.10.0", role: "Host, segment app", segment: app, mgmt: 172.20.30.43}
+  h4: {kind: linux, image: "ghcr.io/srl-labs/network-multitool:v0.10.0", role: "Host, segment app", segment: app, mgmt: 172.20.30.44}
+
+# Host subnets and their anycast gateways. The gateways exist only once the agent creates a service.
+segments:
+  web: {vlan: 100, subnet: 10.100.0.0/24, gateway: 10.100.0.1}
+  app: {vlan: 200, subnet: 10.200.0.0/24, gateway: 10.200.0.1}
+
+# a and b are device:interface. Underlay links put the spine on a, as in Section 3.4.
+links:
+  - {id: L1, purpose: underlay, a: "spine1:ethernet-1/1", a_ip: 192.168.11.2/30, b: "leaf1:ethernet-1/49", b_ip: 192.168.11.1/30}
+  - {id: L2, purpose: underlay, a: "spine1:ethernet-1/2", a_ip: 192.168.12.2/30, b: "leaf2:ethernet-1/49", b_ip: 192.168.12.1/30}
+  - {id: L3, purpose: underlay, a: "spine1:ethernet-1/3", a_ip: 192.168.13.2/30, b: "leaf3:ethernet-1/49", b_ip: 192.168.13.1/30}
+  - {id: L4, purpose: underlay, a: "spine2:ethernet-1/1", a_ip: 192.168.21.2/30, b: "leaf1:ethernet-1/50", b_ip: 192.168.21.1/30}
+  - {id: L5, purpose: underlay, a: "spine2:ethernet-1/2", a_ip: 192.168.22.2/30, b: "leaf2:ethernet-1/50", b_ip: 192.168.22.1/30}
+  - {id: L6, purpose: underlay, a: "spine2:ethernet-1/3", a_ip: 192.168.23.2/30, b: "leaf3:ethernet-1/50", b_ip: 192.168.23.1/30}
+  - {id: L7, purpose: host, a: "leaf1:ethernet-1/1", b: "h1:eth1", b_ip: 10.100.0.11/24, vlan: 100}
+  - {id: L8, purpose: host, a: "leaf2:ethernet-1/1", b: "h2:eth1", b_ip: 10.100.0.12/24, vlan: 100}
+  - {id: L9, purpose: host, a: "leaf3:ethernet-1/1", b: "h3:eth1", b_ip: 10.200.0.13/24, vlan: 200}
+  - {id: L10, purpose: host, a: "leaf1:ethernet-1/2", b: "h4:eth1", b_ip: 10.200.0.14/24, vlan: 200}
+  - {id: L11, purpose: l3out, a: "leaf3:ethernet-1/10", a_ip: 172.16.10.1/30, b: "wan1:eth1", b_ip: 172.16.10.2/30}
+
+# Which devices each Containerlab profile starts.
+profiles:
+  full: [spine1, spine2, leaf1, leaf2, leaf3, wan1, h1, h2, h3, h4]
+  mini: [spine1, leaf1, leaf2, h1, h2]

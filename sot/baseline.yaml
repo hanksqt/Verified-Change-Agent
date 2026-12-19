@@ -1,0 +1,38 @@
+# Baseline configuration: PROJECT_SPEC.md Sections 3.5 and 3.5.1.
+uplink_ip_mtu: 9000
+tunnel_interface: vxlan1
+leaf_ebgp_maximum_paths: 2
+
+prefix_sets:
+  loopbacks: {prefix: 10.0.0.0/16, mask_length_range: "32..32"}
+
+# Accept the prefix-set, reject the rest.
+policies:
+  export-loopbacks: {prefix_set: loopbacks}
+  accept-loopbacks: {prefix_set: loopbacks}
+
+groups:
+  underlay: {export_policy: export-loopbacks, import_policy: accept-loopbacks}
+  overlay: {}
+
+roles:
+  vca-change:
+    services: [gnmi, json-rpc]
+    rules:
+      - {path: /, action: write}
+      - {path: /system, action: read}
+      - {path: /network-instance mgmt, action: read}
+  vca-read:
+    services: [gnmi, json-rpc]
+    rules:
+      - {path: /, action: read}
+
+# secret names a file in .secrets/ that holds the password.
+users:
+  vca-rw: {role: vca-change, secret: srl_vca_rw}
+  vca-ro: {role: vca-read, secret: srl_vca_ro}
+
+wan:
+  device: wan1
+  link: L11
+  announce: 198.51.100.0/24
