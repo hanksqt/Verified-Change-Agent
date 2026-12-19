@@ -1,0 +1,362 @@
+{
+ "node": "leaf3",
+ "pattern": "/system/configuration/commit[id=*]",
+ "updates": [
+  [
+   "/srl_nokia-system:system/srl_nokia-configuration:configuration",
+   {
+    "commit": [
+     {
+      "ended": "2026-12-19T17:51:15.502Z",
+      "id": 1,
+      "name": "default",
+      "started": "2026-12-19T17:51:12.964Z",
+      "status": "complete",
+      "type": "shared",
+      "username": "__internal__"
+     },
+     {
+      "ended": "2026-12-19T17:51:28.275Z",
+      "id": 2,
+      "name": "default",
+      "persist-id": "",
+      "started": "2026-12-19T17:51:23.373Z",
+      "status": "complete",
+      "type": "shared",
+      "username": "root"
+     },
+     {
+      "ended": "2026-12-19T18:20:45.759Z",
+      "id": 3,
+      "name": "grpcrpc-1",
+      "persist-id": "01a28f88-ba39-71a7-a35d-c8f080424116",
+      "started": "2026-12-19T18:20:33.915Z",
+      "status": "failed",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:24:57.307Z",
+      "id": 4,
+      "name": "grpcrpc-2",
+      "persist-id": "01a28f8c-bc42-7288-9a3d-1346e05eb124",
+      "started": "2026-12-19T18:24:56.152Z",
+      "status": "failed",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:27:59.662Z",
+      "id": 5,
+      "name": "grpcrpc-3",
+      "persist-id": "01a28f8f-6f1e-71c6-a535-304d18af0805",
+      "started": "2026-12-19T18:27:52.130Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:28:17.369Z",
+      "id": 6,
+      "name": "grpcrpc-4",
+      "persist-id": "01a28f8f-b212-7323-8301-c681aea4ad89",
+      "started": "2026-12-19T18:28:09.692Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:29:04.131Z",
+      "id": 7,
+      "name": "grpcrpc-5",
+      "persist-id": "01a28f90-852b-77fe-8be7-423ef29bb575",
+      "started": "2026-12-19T18:29:03.723Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:29:12.953Z",
+      "id": 8,
+      "name": "grpcrpc-6",
+      "persist-id": "01a28f90-9d5a-71bd-a6ad-90b37abb3162",
+      "started": "2026-12-19T18:29:09.492Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:29:44.604Z",
+      "id": 9,
+      "name": "grpcrpc-7",
+      "persist-id": "01a28f91-0697-75ec-b96c-32b234dd065a",
+      "started": "2026-12-19T18:29:37.025Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:30:01.310Z",
+      "id": 10,
+      "name": "grpcrpc-8",
+      "persist-id": "01a28f91-4bdb-743e-817a-1d1f5dfe12d7",
+      "started": "2026-12-19T18:29:54.595Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:30:52.815Z",
+      "id": 11,
+      "name": "grpcrpc-9",
+      "persist-id": "01a28f92-2bfe-7059-9597-c0c7005e50f7",
+      "started": "2026-12-19T18:30:52.188Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:30:53.874Z",
+      "id": 12,
+      "name": "grpcrpc-10",
+      "persist-id": "01a28f92-3402-7287-a355-2eb077981bc3",
+      "started": "2026-12-19T18:30:53.587Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:34:24.327Z",
+      "id": 13,
+      "name": "grpcrpc-11",
+      "persist-id": "01a28f95-513e-7354-b272-c7ced6a72f3a",
+      "started": "2026-12-19T18:34:17.759Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:34:48.239Z",
+      "id": 14,
+      "name": "grpcrpc-12",
+      "persist-id": "01a28f95-9bd3-7203-9d5b-86cdd93be9e1",
+      "started": "2026-12-19T18:34:37.192Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:35:37.375Z",
+      "id": 15,
+      "name": "grpcrpc-13",
+      "persist-id": "01a28f96-8533-7023-b7aa-ac76ff425856",
+      "started": "2026-12-19T18:35:36.951Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:35:38.849Z",
+      "id": 16,
+      "name": "grpcrpc-14",
+      "persist-id": "01a28f96-8b82-761a-8e4b-7f406915268e",
+      "started": "2026-12-19T18:35:38.346Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:30:06.696Z",
+      "id": 17,
+      "name": "grpcrpc-15",
+      "persist-id": "01a2906d-16ef-7227-8feb-3d4a3e1fea2c",
+      "started": "2026-12-19T22:29:58.850Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:30:27.530Z",
+      "id": 18,
+      "name": "grpcrpc-16",
+      "persist-id": "01a2906d-5b4b-7669-9426-b2b804668385",
+      "started": "2026-12-19T22:30:16.571Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:31:14.339Z",
+      "id": 19,
+      "name": "grpcrpc-17",
+      "persist-id": "01a2906e-3b36-75db-b521-7881f9e0faa0",
+      "started": "2026-12-19T22:31:13.891Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:31:16.135Z",
+      "id": 20,
+      "name": "grpcrpc-18",
+      "persist-id": "01a2906e-4306-763d-b92e-e3118331fc63",
+      "started": "2026-12-19T22:31:15.611Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:35:50.443Z",
+      "id": 21,
+      "name": "grpcrpc-19",
+      "persist-id": "01a29072-5a0b-76b2-8b32-344d7049a540",
+      "started": "2026-12-19T22:35:43.858Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:36:04.313Z",
+      "id": 22,
+      "name": "grpcrpc-20",
+      "persist-id": "01a29072-9ba3-77c1-a105-9d2d7ccd0147",
+      "started": "2026-12-19T22:36:00.864Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:36:56.030Z",
+      "id": 23,
+      "name": "grpcrpc-21",
+      "persist-id": "01a29073-7182-7278-85c4-5d5d5acca17a",
+      "started": "2026-12-19T22:36:55.596Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:36:57.617Z",
+      "id": 24,
+      "name": "grpcrpc-22",
+      "persist-id": "01a29073-79d6-7225-89f1-487041e144c6",
+      "started": "2026-12-19T22:36:57.319Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:58:26.847Z",
+      "id": 25,
+      "name": "grpcrpc-23",
+      "persist-id": "01a29087-08f2-77b7-bee3-82d3b51dd36f",
+      "started": "2026-12-19T22:58:19.207Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:58:39.489Z",
+      "id": 26,
+      "name": "grpcrpc-24",
+      "persist-id": "01a29087-49a7-73ce-a7d9-a71723031535",
+      "started": "2026-12-19T22:58:35.901Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:59:26.790Z",
+      "id": 27,
+      "name": "grpcrpc-25",
+      "persist-id": "01a29088-0906-706a-bb87-33e3fecc2d91",
+      "started": "2026-12-19T22:59:25.336Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:59:57.774Z",
+      "id": 28,
+      "name": "grpcrpc-26",
+      "persist-id": "01a29088-7d86-77b3-a0b8-12b97a6bec95",
+      "started": "2026-12-19T22:59:54.325Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T23:00:14.782Z",
+      "id": 29,
+      "name": "grpcrpc-27",
+      "persist-id": "01a29088-b00b-7537-b06d-ad918e7c8952",
+      "started": "2026-12-19T23:00:07.634Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T23:01:05.934Z",
+      "id": 30,
+      "name": "grpcrpc-28",
+      "persist-id": "01a29089-8d36-7381-bda4-3931714a6889",
+      "started": "2026-12-19T23:01:04.492Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T23:04:29.809Z",
+      "id": 31,
+      "name": "grpcrpc-29",
+      "persist-id": "01a2908c-934a-70a6-a6e5-d24374b56663",
+      "started": "2026-12-19T23:04:22.035Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T23:04:50.529Z",
+      "id": 32,
+      "name": "grpcrpc-30",
+      "persist-id": "01a2908c-e32f-7374-a6eb-b16892e68847",
+      "started": "2026-12-19T23:04:42.843Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T23:05:41.526Z",
+      "id": 33,
+      "name": "grpcrpc-31",
+      "persist-id": "01a2908d-c206-7068-bf8d-9c56458dbed0",
+      "started": "2026-12-19T23:05:40.131Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T23:14:16.707Z",
+      "id": 34,
+      "name": "grpcrpc-32",
+      "persist-id": "01a29095-8caf-72c0-8f67-0447bb1fac41",
+      "started": "2026-12-19T23:14:10.131Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T23:14:27.399Z",
+      "id": 35,
+      "name": "grpcrpc-33",
+      "persist-id": "01a29095-abe7-727f-bcd4-ac67b4c50139",
+      "started": "2026-12-19T23:14:18.528Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     }
+    ]
+   }
+  ]
+ ]
+}

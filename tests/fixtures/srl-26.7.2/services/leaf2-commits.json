@@ -1,0 +1,592 @@
+{
+ "node": "leaf2",
+ "pattern": "/system/configuration/commit[id=*]",
+ "updates": [
+  [
+   "/srl_nokia-system:system/srl_nokia-configuration:configuration",
+   {
+    "commit": [
+     {
+      "ended": "2026-12-19T17:51:15.456Z",
+      "id": 1,
+      "name": "default",
+      "started": "2026-12-19T17:51:12.852Z",
+      "status": "complete",
+      "type": "shared",
+      "username": "__internal__"
+     },
+     {
+      "ended": "2026-12-19T17:51:29.386Z",
+      "id": 2,
+      "name": "default",
+      "persist-id": "",
+      "started": "2026-12-19T17:51:23.802Z",
+      "status": "complete",
+      "type": "shared",
+      "username": "root"
+     },
+     {
+      "ended": "2026-12-19T18:05:06.195Z",
+      "id": 3,
+      "name": "grpcrpc-2",
+      "persist-id": "01a28f7a-2222-7555-a158-85114d214fa5",
+      "started": "2026-12-19T18:04:36.173Z",
+      "status": "failed",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:07:40.580Z",
+      "id": 4,
+      "name": "grpcrpc-4",
+      "persist-id": "01a28f7c-7c4e-7248-9508-26fd618da7e5",
+      "started": "2026-12-19T18:07:10.578Z",
+      "status": "failed",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:09:51.094Z",
+      "id": 5,
+      "name": "grpcrpc-6",
+      "persist-id": "01a28f7e-7b02-74e4-912d-1ed6e715b1ab",
+      "started": "2026-12-19T18:09:21.089Z",
+      "status": "failed",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:13:30.499Z",
+      "id": 6,
+      "name": "grpcrpc-8",
+      "persist-id": "01a28f81-d31a-71f0-96b6-9e3735999ffd",
+      "started": "2026-12-19T18:13:00.496Z",
+      "status": "failed",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:20:45.636Z",
+      "id": 7,
+      "name": "grpcrpc-9",
+      "persist-id": "01a28f88-ba39-71a7-a35d-c8f080424116",
+      "started": "2026-12-19T18:20:33.354Z",
+      "status": "failed",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:24:57.196Z",
+      "id": 8,
+      "name": "grpcrpc-10",
+      "persist-id": "01a28f8c-bc42-7288-9a3d-1346e05eb124",
+      "started": "2026-12-19T18:24:55.810Z",
+      "status": "failed",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:27:46.274Z",
+      "id": 9,
+      "name": "grpcrpc-11",
+      "persist-id": "01a28f8f-3d8f-76aa-83af-f7efbff2b977",
+      "started": "2026-12-19T18:27:39.501Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:27:50.698Z",
+      "id": 10,
+      "name": "grpcrpc-12",
+      "persist-id": "01a28f8f-5c22-75a5-9f31-ec1f247d4c9c",
+      "started": "2026-12-19T18:27:47.259Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:28:08.262Z",
+      "id": 11,
+      "name": "grpcrpc-13",
+      "persist-id": "01a28f8f-908e-70e4-8dbd-3e8f3a92f49d",
+      "started": "2026-12-19T18:28:00.692Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:28:17.258Z",
+      "id": 12,
+      "name": "grpcrpc-14",
+      "persist-id": "01a28f8f-b212-7323-8301-c681aea4ad89",
+      "started": "2026-12-19T18:28:09.423Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:29:04.019Z",
+      "id": 13,
+      "name": "grpcrpc-15",
+      "persist-id": "01a28f90-852b-77fe-8be7-423ef29bb575",
+      "started": "2026-12-19T18:29:03.449Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:29:17.889Z",
+      "id": 14,
+      "name": "grpcrpc-16",
+      "persist-id": "01a28f90-aff7-70e0-a724-fc7d737bbcd4",
+      "started": "2026-12-19T18:29:14.251Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:29:30.427Z",
+      "id": 15,
+      "name": "grpcrpc-17",
+      "persist-id": "01a28f90-d50a-7505-8b2d-7a95c2823d78",
+      "started": "2026-12-19T18:29:23.892Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:29:34.841Z",
+      "id": 16,
+      "name": "grpcrpc-18",
+      "persist-id": "01a28f90-f2f2-70f2-9bf2-f66ac358e5d5",
+      "started": "2026-12-19T18:29:31.386Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:29:53.130Z",
+      "id": 17,
+      "name": "grpcrpc-19",
+      "persist-id": "01a28f91-2986-7663-a4c9-0db2c1bded4e",
+      "started": "2026-12-19T18:29:45.371Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:30:01.198Z",
+      "id": 18,
+      "name": "grpcrpc-20",
+      "persist-id": "01a28f91-4bdb-743e-817a-1d1f5dfe12d7",
+      "started": "2026-12-19T18:29:54.323Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:30:52.486Z",
+      "id": 19,
+      "name": "grpcrpc-21",
+      "persist-id": "01a28f92-2bfe-7059-9597-c0c7005e50f7",
+      "started": "2026-12-19T18:30:51.904Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:30:54.901Z",
+      "id": 20,
+      "name": "grpcrpc-22",
+      "persist-id": "01a28f92-3816-7676-a26b-578409448cf5",
+      "started": "2026-12-19T18:30:54.622Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:34:12.127Z",
+      "id": 21,
+      "name": "grpcrpc-23",
+      "persist-id": "01a28f95-21de-72de-82da-681a4327dd7c",
+      "started": "2026-12-19T18:34:05.580Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:34:16.306Z",
+      "id": 22,
+      "name": "grpcrpc-24",
+      "persist-id": "01a28f95-3e82-7253-8f07-391761167f05",
+      "started": "2026-12-19T18:34:12.870Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:34:35.782Z",
+      "id": 23,
+      "name": "grpcrpc-25",
+      "persist-id": "01a28f95-6e26-71da-81de-195ab5dc05a4",
+      "started": "2026-12-19T18:34:25.092Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:34:47.914Z",
+      "id": 24,
+      "name": "grpcrpc-26",
+      "persist-id": "01a28f95-9bd3-7203-9d5b-86cdd93be9e1",
+      "started": "2026-12-19T18:34:36.924Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:35:37.263Z",
+      "id": 25,
+      "name": "grpcrpc-27",
+      "persist-id": "01a28f96-8533-7023-b7aa-ac76ff425856",
+      "started": "2026-12-19T18:35:36.677Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:35:40.338Z",
+      "id": 26,
+      "name": "grpcrpc-28",
+      "persist-id": "01a28f96-9232-75e5-a1bc-9e78b5c8deed",
+      "started": "2026-12-19T18:35:39.848Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:37:38.885Z",
+      "id": 27,
+      "name": "grpcrpc-30",
+      "persist-id": "01a28f97-ed6a-75d5-85b1-d8c558b25f50",
+      "started": "2026-12-19T18:37:08.881Z",
+      "status": "failed",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T18:40:31.850Z",
+      "id": 28,
+      "name": "grpcrpc-31",
+      "persist-id": "01a28f99-31e6-75a1-ab53-0ec2141a0aec",
+      "started": "2026-12-19T18:38:31.821Z",
+      "status": "failed",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:29:50.936Z",
+      "id": 29,
+      "name": "grpcrpc-32",
+      "persist-id": "01a2906c-dd26-74ed-b331-4299a5a145ea",
+      "started": "2026-12-19T22:29:44.080Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:29:56.111Z",
+      "id": 30,
+      "name": "grpcrpc-33",
+      "persist-id": "01a2906c-fd56-779a-be04-537e5172e83d",
+      "started": "2026-12-19T22:29:52.443Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:30:14.579Z",
+      "id": 31,
+      "name": "grpcrpc-34",
+      "persist-id": "01a2906d-3a13-74b2-9ea2-f9a58700955a",
+      "started": "2026-12-19T22:30:07.763Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:30:27.421Z",
+      "id": 32,
+      "name": "grpcrpc-35",
+      "persist-id": "01a2906d-5b4b-7669-9426-b2b804668385",
+      "started": "2026-12-19T22:30:16.264Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:31:14.213Z",
+      "id": 33,
+      "name": "grpcrpc-36",
+      "persist-id": "01a2906e-3b36-75db-b521-7881f9e0faa0",
+      "started": "2026-12-19T22:31:13.561Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:31:17.278Z",
+      "id": 34,
+      "name": "grpcrpc-37",
+      "persist-id": "01a2906e-496e-7757-b65e-4f3627b32642",
+      "started": "2026-12-19T22:31:16.984Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:35:35.738Z",
+      "id": 35,
+      "name": "grpcrpc-38",
+      "persist-id": "01a29072-1ceb-77fb-af9b-1b5dbdfafce8",
+      "started": "2026-12-19T22:35:27.915Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:35:41.103Z",
+      "id": 36,
+      "name": "grpcrpc-39",
+      "persist-id": "01a29072-410a-76c0-b569-5d5ffcc3d7b0",
+      "started": "2026-12-19T22:35:37.212Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:35:58.870Z",
+      "id": 37,
+      "name": "grpcrpc-40",
+      "persist-id": "01a29072-78da-7658-a8e1-7e55b3f98d1c",
+      "started": "2026-12-19T22:35:51.289Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:36:04.205Z",
+      "id": 38,
+      "name": "grpcrpc-41",
+      "persist-id": "01a29072-9ba3-77c1-a105-9d2d7ccd0147",
+      "started": "2026-12-19T22:36:00.355Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:36:55.914Z",
+      "id": 39,
+      "name": "grpcrpc-42",
+      "persist-id": "01a29073-7182-7278-85c4-5d5d5acca17a",
+      "started": "2026-12-19T22:36:55.238Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:36:59.141Z",
+      "id": 40,
+      "name": "grpcrpc-43",
+      "persist-id": "01a29073-80ca-738e-8893-410ae25f3f5f",
+      "started": "2026-12-19T22:36:58.852Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:58:12.485Z",
+      "id": 41,
+      "name": "grpcrpc-44",
+      "persist-id": "01a29086-c46b-7761-8a4d-bd61fd7edb9b",
+      "started": "2026-12-19T22:58:01.454Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:58:16.922Z",
+      "id": 42,
+      "name": "grpcrpc-45",
+      "persist-id": "01a29086-f38a-7796-853d-586a9ffb1f0f",
+      "started": "2026-12-19T22:58:13.418Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:58:34.290Z",
+      "id": 43,
+      "name": "grpcrpc-46",
+      "persist-id": "01a29087-2b4a-77a0-90fe-6feb40738827",
+      "started": "2026-12-19T22:58:27.692Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:58:39.374Z",
+      "id": 44,
+      "name": "grpcrpc-47",
+      "persist-id": "01a29087-49a7-73ce-a7d9-a71723031535",
+      "started": "2026-12-19T22:58:35.608Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:59:26.678Z",
+      "id": 45,
+      "name": "grpcrpc-48",
+      "persist-id": "01a29088-0906-706a-bb87-33e3fecc2d91",
+      "started": "2026-12-19T22:59:24.969Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:59:48.346Z",
+      "id": 46,
+      "name": "grpcrpc-49",
+      "persist-id": "01a29088-4803-71c2-9c34-d0d870461186",
+      "started": "2026-12-19T22:59:40.786Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T22:59:52.782Z",
+      "id": 47,
+      "name": "grpcrpc-50",
+      "persist-id": "01a29088-6a3e-717d-82b6-f051041d787d",
+      "started": "2026-12-19T22:59:49.335Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T23:00:06.163Z",
+      "id": 48,
+      "name": "grpcrpc-51",
+      "persist-id": "01a29088-8e76-72dc-a768-026bbef3a9d4",
+      "started": "2026-12-19T22:59:58.604Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T23:00:14.451Z",
+      "id": 49,
+      "name": "grpcrpc-52",
+      "persist-id": "01a29088-b00b-7537-b06d-ad918e7c8952",
+      "started": "2026-12-19T23:00:07.352Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T23:01:05.814Z",
+      "id": 50,
+      "name": "grpcrpc-53",
+      "persist-id": "01a29089-8d36-7381-bda4-3931714a6889",
+      "started": "2026-12-19T23:01:04.136Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T23:04:15.637Z",
+      "id": 51,
+      "name": "grpcrpc-54",
+      "persist-id": "01a2908c-508e-7190-93f7-bd9d1565b778",
+      "started": "2026-12-19T23:04:04.943Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T23:04:20.096Z",
+      "id": 52,
+      "name": "grpcrpc-55",
+      "persist-id": "01a2908c-7d97-7703-9882-3cb538430c04",
+      "started": "2026-12-19T23:04:16.632Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T23:04:41.290Z",
+      "id": 53,
+      "name": "grpcrpc-56",
+      "persist-id": "01a2908c-b4e6-77fc-a288-e71c639c7eca",
+      "started": "2026-12-19T23:04:30.588Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T23:04:50.418Z",
+      "id": 54,
+      "name": "grpcrpc-57",
+      "persist-id": "01a2908c-e32f-7374-a6eb-b16892e68847",
+      "started": "2026-12-19T23:04:42.575Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T23:05:41.422Z",
+      "id": 55,
+      "name": "grpcrpc-58",
+      "persist-id": "01a2908d-c206-7068-bf8d-9c56458dbed0",
+      "started": "2026-12-19T23:05:39.775Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T23:08:01.217Z",
+      "id": 56,
+      "name": "grpcrpc-60",
+      "persist-id": "01a2908f-761e-75fa-b7ab-9a08673347f7",
+      "started": "2026-12-19T23:07:31.214Z",
+      "status": "failed",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T23:14:09.046Z",
+      "id": 57,
+      "name": "grpcrpc-61",
+      "persist-id": "01a29095-6d23-7133-827f-8ac10cd4a216",
+      "started": "2026-12-19T23:14:02.268Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     },
+     {
+      "ended": "2026-12-19T23:14:27.286Z",
+      "id": 58,
+      "name": "grpcrpc-62",
+      "persist-id": "01a29095-abe7-727f-bcd4-ac67b4c50139",
+      "started": "2026-12-19T23:14:18.251Z",
+      "status": "complete",
+      "type": "private",
+      "username": "vca-rw"
+     }
+    ]
+   }
+  ]
+ ]
+}

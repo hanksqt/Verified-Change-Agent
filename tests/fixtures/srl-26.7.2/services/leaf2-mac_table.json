@@ -1,0 +1,72 @@
+{
+ "node": "leaf2",
+ "pattern": "/network-instance[name=mac-*]/bridge-table/mac-table/mac[address=*]",
+ "updates": [
+  [
+   "/",
+   {
+    "srl_nokia-network-instance:network-instance": [
+     {
+      "bridge-table": {
+       "srl_nokia-bridge-table-mac-table:mac-table": {
+        "mac": [
+         {
+          "address": "00:00:5E:00:01:01",
+          "destination": "irb-interface",
+          "destination-index": "0",
+          "destination-type": "irb-interface",
+          "group-based-policy-tag": 0,
+          "is-protected": false,
+          "last-update": "2026-12-19T23:14:18.000Z",
+          "type": "irb-interface-anycast"
+         },
+         {
+          "address": "1A:16:05:FF:00:41",
+          "destination": "irb-interface",
+          "destination-index": "0",
+          "destination-type": "irb-interface",
+          "group-based-policy-tag": 0,
+          "is-protected": true,
+          "last-update": "2026-12-19T23:14:18.000Z",
+          "type": "irb-interface"
+         },
+         {
+          "address": "1A:99:04:FF:00:41",
+          "destination": "vxlan-interface:vxlan1.100 vtep:10.0.0.1 vni:10100",
+          "destination-index": "17948143",
+          "destination-type": "vxlan",
+          "group-based-policy-tag": 0,
+          "is-protected": true,
+          "last-update": "2026-12-19T23:14:21.000Z",
+          "type": "evpn-static"
+         },
+         {
+          "address": "AA:C1:AB:6B:02:A0",
+          "destination": "ethernet-1/1.100",
+          "destination-index": "61",
+          "destination-type": "sub-interface",
+          "group-based-policy-tag": 0,
+          "is-protected": false,
+          "last-update": "2026-12-19T23:14:06.000Z",
+          "type": "learnt"
+         },
+         {
+          "address": "AA:C1:AB:C4:4B:EB",
+          "destination": "vxlan-interface:vxlan1.100 vtep:10.0.0.1 vni:10100",
+          "destination-index": "17948143",
+          "destination-type": "vxlan",
+          "group-based-policy-tag": 0,
+          "is-protected": false,
+          "last-update": "2026-12-19T23:14:27.000Z",
+          "type": "evpn"
+         }
+        ]
+       }
+      },
+      "name": "mac-web"
+     }
+    ]
+   }
+  ]
+ ]
+}

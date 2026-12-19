@@ -49,7 +49,26 @@ The overlay is iBGP AS 65000 (set with `local-as`) with both spines as route ref
 
 ## Guardrails and checks
 
-Not built yet (Phases 5 and 6).
+A change passes pre-checks before any write and post-checks inside its commit-confirmed window. The
+change agent (Phase 8) will cancel a change on any failed post-check.
+
+| Check | Passes when |
+|---|---|
+| P1 | The intent is valid and fits the SoT and what the leaves hold (`vlan_in_use`, `not_a_leaf`, `uplink_port` and others) |
+| P2 | The switches accept the config (JSON-RPC validate) |
+| P3 | Each switch's own diff stays inside the paths the intent may change |
+| P4 | Every expected BGP session is up and every existing segment has its IMET routes |
+| P5 | A baseline snapshot is saved under `run/snapshots/` |
+| C1 | The running config holds every op of the change |
+| C2 | Every session is up, except a drained spine's, which are down |
+| C3 | Each leaf has the segment's IMET destinations, or none after a delete |
+| C4 | Hosts answer 2 of 3 pings and a 1472-byte don't-fragment ping, or stop answering after a delete or detach |
+| C5 | Remote host MACs are learnt over EVPN |
+| C6 | Every tenant leaf has a route to each subnet |
+| C7 | Nothing else moved: no other commit, no session re-established, no other network instance edited |
+
+`vca verify pre <intent.yaml>` and `vca verify post <intent.yaml> --baseline <snapshot>` run them on the lab
+and print one line per check.
 
 ## Results
 

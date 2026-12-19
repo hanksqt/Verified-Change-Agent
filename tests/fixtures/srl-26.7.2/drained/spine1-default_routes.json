@@ -1,0 +1,263 @@
+{
+ "node": "spine1",
+ "pattern": "/network-instance[name=default]/route-table/ipv4-unicast/route[ipv4-prefix=*][route-type=*][route-owner=*][id=*][origin-network-instance=*]",
+ "updates": [
+  [
+   "/srl_nokia-network-instance:network-instance[name=default]/route-table/srl_nokia-ip-route-tables:ipv4-unicast",
+   {
+    "route": [
+     {
+      "active": true,
+      "dynamic-load-balancing": false,
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:25.514Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none",
+       "suppressed": false
+      },
+      "id": 5,
+      "ipv4-prefix": "10.0.1.1/32",
+      "last-app-update": "2026-12-19T17:51:25.507Z",
+      "leakable": false,
+      "leaked": false,
+      "metric": 0,
+      "next-hop-group": "17939815",
+      "next-hop-group-network-instance": "default",
+      "origin-network-instance": "default",
+      "preference": 0,
+      "resilient-hash": false,
+      "route-limit-exceeded": false,
+      "route-owner": "net_inst_mgr",
+      "route-type": "srl_nokia-common:host"
+     },
+     {
+      "active": true,
+      "dynamic-load-balancing": false,
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:30.599Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none",
+       "suppressed": false
+      },
+      "id": 2,
+      "ipv4-prefix": "192.168.11.0/30",
+      "last-app-update": "2026-12-19T17:51:30.597Z",
+      "leakable": false,
+      "leaked": false,
+      "metric": 0,
+      "next-hop-group": "17939817",
+      "next-hop-group-network-instance": "default",
+      "origin-network-instance": "default",
+      "preference": 0,
+      "resilient-hash": false,
+      "route-limit-exceeded": false,
+      "route-owner": "net_inst_mgr",
+      "route-type": "srl_nokia-common:local"
+     },
+     {
+      "active": true,
+      "dynamic-load-balancing": false,
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:30.599Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none",
+       "suppressed": false
+      },
+      "id": 2,
+      "ipv4-prefix": "192.168.11.2/32",
+      "last-app-update": "2026-12-19T17:51:30.597Z",
+      "leakable": false,
+      "leaked": false,
+      "metric": 0,
+      "next-hop-group": "17939816",
+      "next-hop-group-network-instance": "default",
+      "origin-network-instance": "default",
+      "preference": 0,
+      "resilient-hash": false,
+      "route-limit-exceeded": false,
+      "route-owner": "net_inst_mgr",
+      "route-type": "srl_nokia-common:host"
+     },
+     {
+      "active": true,
+      "dynamic-load-balancing": false,
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:30.599Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none",
+       "suppressed": false
+      },
+      "id": 2,
+      "ipv4-prefix": "192.168.11.3/32",
+      "last-app-update": "2026-12-19T17:51:30.597Z",
+      "leakable": false,
+      "leaked": false,
+      "metric": 0,
+      "next-hop-group": "17939819",
+      "next-hop-group-network-instance": "default",
+      "origin-network-instance": "default",
+      "preference": 0,
+      "resilient-hash": false,
+      "route-limit-exceeded": false,
+      "route-owner": "net_inst_mgr",
+      "route-type": "srl_nokia-common:host"
+     },
+     {
+      "active": true,
+      "dynamic-load-balancing": false,
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:30.767Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none",
+       "suppressed": false
+      },
+      "id": 3,
+      "ipv4-prefix": "192.168.12.0/30",
+      "last-app-update": "2026-12-19T17:51:30.764Z",
+      "leakable": false,
+      "leaked": false,
+      "metric": 0,
+      "next-hop-group": "17939821",
+      "next-hop-group-network-instance": "default",
+      "origin-network-instance": "default",
+      "preference": 0,
+      "resilient-hash": false,
+      "route-limit-exceeded": false,
+      "route-owner": "net_inst_mgr",
+      "route-type": "srl_nokia-common:local"
+     },
+     {
+      "active": true,
+      "dynamic-load-balancing": false,
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:30.767Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none",
+       "suppressed": false
+      },
+      "id": 3,
+      "ipv4-prefix": "192.168.12.2/32",
+      "last-app-update": "2026-12-19T17:51:30.763Z",
+      "leakable": false,
+      "leaked": false,
+      "metric": 0,
+      "next-hop-group": "17939820",
+      "next-hop-group-network-instance": "default",
+      "origin-network-instance": "default",
+      "preference": 0,
+      "resilient-hash": false,
+      "route-limit-exceeded": false,
+      "route-owner": "net_inst_mgr",
+      "route-type": "srl_nokia-common:host"
+     },
+     {
+      "active": true,
+      "dynamic-load-balancing": false,
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:30.767Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none",
+       "suppressed": false
+      },
+      "id": 3,
+      "ipv4-prefix": "192.168.12.3/32",
+      "last-app-update": "2026-12-19T17:51:30.764Z",
+      "leakable": false,
+      "leaked": false,
+      "metric": 0,
+      "next-hop-group": "17939819",
+      "next-hop-group-network-instance": "default",
+      "origin-network-instance": "default",
+      "preference": 0,
+      "resilient-hash": false,
+      "route-limit-exceeded": false,
+      "route-owner": "net_inst_mgr",
+      "route-type": "srl_nokia-common:host"
+     },
+     {
+      "active": true,
+      "dynamic-load-balancing": false,
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:31.285Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none",
+       "suppressed": false
+      },
+      "id": 4,
+      "ipv4-prefix": "192.168.13.0/30",
+      "last-app-update": "2026-12-19T17:51:31.279Z",
+      "leakable": false,
+      "leaked": false,
+      "metric": 0,
+      "next-hop-group": "17939824",
+      "next-hop-group-network-instance": "default",
+      "origin-network-instance": "default",
+      "preference": 0,
+      "resilient-hash": false,
+      "route-limit-exceeded": false,
+      "route-owner": "net_inst_mgr",
+      "route-type": "srl_nokia-common:local"
+     },
+     {
+      "active": true,
+      "dynamic-load-balancing": false,
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:31.285Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none",
+       "suppressed": false
+      },
+      "id": 4,
+      "ipv4-prefix": "192.168.13.2/32",
+      "last-app-update": "2026-12-19T17:51:31.279Z",
+      "leakable": false,
+      "leaked": false,
+      "metric": 0,
+      "next-hop-group": "17939823",
+      "next-hop-group-network-instance": "default",
+      "origin-network-instance": "default",
+      "preference": 0,
+      "resilient-hash": false,
+      "route-limit-exceeded": false,
+      "route-owner": "net_inst_mgr",
+      "route-type": "srl_nokia-common:host"
+     },
+     {
+      "active": true,
+      "dynamic-load-balancing": false,
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:31.285Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none",
+       "suppressed": false
+      },
+      "id": 4,
+      "ipv4-prefix": "192.168.13.3/32",
+      "last-app-update": "2026-12-19T17:51:31.279Z",
+      "leakable": false,
+      "leaked": false,
+      "metric": 0,
+      "next-hop-group": "17939819",
+      "next-hop-group-network-instance": "default",
+      "origin-network-instance": "default",
+      "preference": 0,
+      "resilient-hash": false,
+      "route-limit-exceeded": false,
+      "route-owner": "net_inst_mgr",
+      "route-type": "srl_nokia-common:host"
+     }
+    ]
+   }
+  ]
+ ]
+}

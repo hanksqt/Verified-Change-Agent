@@ -1,0 +1,10 @@
+{
+ "node": "spine1",
+ "pattern": "/system/configuration/last-change",
+ "updates": [
+  [
+   "/srl_nokia-system:system/srl_nokia-configuration:configuration/last-change",
+   "2026-12-19T23:14:32.411Z"
+  ]
+ ]
+}

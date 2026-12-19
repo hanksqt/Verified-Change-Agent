@@ -1,0 +1,329 @@
+{
+ "node": "leaf1",
+ "pattern": "/network-instance[name=default]/route-table/next-hop-group[index=*]",
+ "updates": [
+  [
+   "/srl_nokia-network-instance:network-instance[name=default]/route-table",
+   {
+    "srl_nokia-ip-route-tables:next-hop-group": [
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:25.692Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17896726",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17896725",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:30.868Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17896727",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17896726",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:30.868Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17896728",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17896727",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:30.868Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17896729",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17896728",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:30.868Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17896730",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "3",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:31.148Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17896731",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17896729",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:31.148Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17896732",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17896730",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:31.148Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17896733",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17896731",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:52:04.397Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17896734",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17896732",
+        "resolved": "true",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T23:05:25.368Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17896919",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17896872",
+        "resolved": "true",
+        "resource-allocation-failed": false
+       },
+       {
+        "id": 1,
+        "next-hop": "17896732",
+        "resolved": "true",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T23:05:25.368Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17896921",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17896872",
+        "resolved": "true",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T23:14:05.852Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17896922",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17896731",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       },
+       {
+        "id": 1,
+        "next-hop": "17896728",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T23:14:05.855Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17896923",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17896873",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T23:14:05.855Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17896924",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17896874",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T23:14:13.856Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17896925",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17896875",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T23:14:13.856Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17896926",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17896876",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ ]
+}

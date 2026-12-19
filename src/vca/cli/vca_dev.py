@@ -4,10 +4,8 @@ Device clients read passwords from .secrets/ and verify TLS with the lab CA; not
 credential.
 """
 
-import ipaddress
 import json
 import os
-import subprocess
 import time
 import uuid
 from dataclasses import dataclass
@@ -19,6 +17,7 @@ import yaml
 
 from vca import intent, sot
 from vca.changeset import ChangeSet
+from vca.checks.probe import ProbeError, Prober
 from vca.device import tx
 from vca.device.gnmi import DeviceError, GnmiClient
 from vca.device.jsonrpc import JsonRpcClient, JsonRpcError
@@ -111,7 +110,9 @@ def verify_paths(root: Path, profile: str = "full") -> list[Row]:
                 if role not in spec.roles:
                     continue
                 try:
-                    count, error = len(entries(client.get([spec.pattern]), spec.pattern)), None
+                    kind = "CONFIG" if spec.config else "ALL"
+                    found = entries(client.get([spec.pattern], type=kind), spec.pattern)
+                    count, error = len(found), None
                 except (DeviceError, ValueError) as e:
                     count, error = None, str(e)
                 rows.append(Row(spec.name, spec.pattern, node, count, error, spec.baseline))
@@ -127,21 +128,27 @@ def failures(rows: list[Row]) -> list[str]:
     ]
 
 
-def record(root: Path) -> list[Path]:
-    """Save gNMI Get answers and JSON-RPC replies as fixtures for the unit tests."""
-    fabric = sot.load(root).fabric
-    roles = sot.switch_roles(fabric)
+def record_gnmi(root: Path, out: Path, nodes, connect=gnmi_client) -> list[Path]:
+    """Save the gNMI answer to every catalog pattern of each node's role into `out`."""
+    roles = sot.switch_roles(sot.load(root).fabric)
+    out.mkdir(parents=True, exist_ok=True)
     written = []
-    gnmi_dir, jsonrpc_dir = root / FIXTURES / "gnmi", root / FIXTURES / "jsonrpc"
-    gnmi_dir.mkdir(parents=True, exist_ok=True)
-    jsonrpc_dir.mkdir(parents=True, exist_ok=True)
-    for node in RECORD_NODES:
-        with gnmi_client(root, node) as client:
+    for node in nodes:
+        with connect(root, node) as client:
             for spec in PATHS:
                 if roles[node] in spec.roles:
-                    updates = [list(u) for u in client.get([spec.pattern])]
+                    kind = "CONFIG" if spec.config else "ALL"
+                    updates = [list(u) for u in client.get([spec.pattern], type=kind)]
                     data = {"node": node, "pattern": spec.pattern, "updates": updates}
-                    written.append(_write_json(gnmi_dir / f"{node}-{spec.name}.json", data))
+                    written.append(_write_json(out / f"{node}-{spec.name}.json", data))
+    return written
+
+
+def record(root: Path) -> list[Path]:
+    """Save gNMI Get answers and JSON-RPC replies as fixtures for the unit tests."""
+    written = record_gnmi(root, root / FIXTURES / "gnmi", RECORD_NODES)
+    jsonrpc_dir = root / FIXTURES / "jsonrpc"
+    jsonrpc_dir.mkdir(parents=True, exist_ok=True)
     node = RECORD_NODES[0]
     with jsonrpc_client(root, node) as client:
         for name, (method, params) in JSONRPC_RECORDINGS.items():
@@ -175,10 +182,25 @@ def verify_cmd(
 
 
 @app.command("record")
-def record_cmd() -> None:
+def record_cmd(
+    out: Annotated[
+        Path | None, typer.Option(help="Write gNMI answers only, into this folder.")
+    ] = None,
+    nodes: Annotated[str, typer.Option(help="Comma-separated switches, with --out.")] = "",
+) -> None:
     """Record gNMI and JSON-RPC answers from leaf1 and spine1 into tests/fixtures/srl-26.7.2/."""
-    for path in record(Path.cwd()):
-        typer.echo(f"wrote {path.relative_to(Path.cwd())}")
+    root = Path.cwd()
+    if out is None:
+        written = record(root)
+    else:
+        switches = sot.switch_roles(sot.load(root).fabric)
+        chosen = [n for n in nodes.split(",") if n] or list(RECORD_NODES)
+        unknown = [n for n in chosen if n not in switches]
+        if unknown:
+            raise typer.BadParameter(f"not a switch: {', '.join(unknown)}")
+        written = record_gnmi(root, out.resolve(), chosen)
+    for path in written:
+        typer.echo(f"wrote {path.relative_to(root) if path.is_relative_to(root) else path}")
 
 
 @app.command("schema")
@@ -216,22 +238,18 @@ def plan_raw(root: Path, wanted, fault: str | None) -> tuple[ChangeSet, dict[str
 
 
 def check_ping(root: Path, host: str, target: str) -> str:
-    """Only lab hosts ping, and only IPv4 addresses; returns the normalized target."""
-    if sot.load(root).fabric["devices"].get(host, {}).get("kind") != "linux":
-        raise ApplyError(f"{host} is not a lab host")
+    """Only lab hosts ping, and only addresses from fabric.yaml; returns the normalized target."""
     try:
-        return str(ipaddress.IPv4Address(target))
-    except ValueError:
-        raise ApplyError(f"ping target must be an IPv4 address, got {target!r}") from None
+        return Prober(sot.load(root).fabric).check(host, target)
+    except ProbeError as e:
+        raise ApplyError(str(e)) from None
 
 
 def ping(root: Path, host: str, target: str, attempts: int = 1) -> bool:
-    """`docker exec clab-<lab>-<host> ping -c 3 -W 1 <target>`, for lab hosts and IPv4 only."""
-    fabric = sot.load(root).fabric
-    target = check_ping(root, host, target)
-    argv = ["docker", "exec", f"clab-{fabric['lab']}-{host}", "ping", "-c", "3", "-W", "1", target]
+    """At least 2 of 3 replies (C4's rule), trying up to `attempts` times a second apart."""
+    prober = Prober(sot.load(root).fabric)
     for attempt in range(attempts):
-        if subprocess.run(argv, capture_output=True, timeout=30).returncode == 0:  # noqa: S603
+        if prober.ping(host, target).received >= 2:
             return True
         if attempt + 1 < attempts:
             time.sleep(1)

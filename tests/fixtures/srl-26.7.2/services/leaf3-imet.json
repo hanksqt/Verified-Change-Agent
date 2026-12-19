@@ -1,0 +1,28 @@
+{
+ "node": "leaf3",
+ "pattern": "/tunnel-interface[name=vxlan1]/vxlan-interface[index=*]/bridge-table/multicast-destinations/destination[vtep=*][vni=*]",
+ "updates": [
+  [
+   "/srl_nokia-tunnel-interfaces:tunnel-interface[name=vxlan1]",
+   {
+    "vxlan-interface": [
+     {
+      "bridge-table": {
+       "srl_nokia-tunnel-interfaces-vxlan-interface-bridge-table-multicast-destinations:multicast-destinations": {
+        "destination": [
+         {
+          "destination-index": "17967642",
+          "multicast-forwarding": "BUM",
+          "vni": 10200,
+          "vtep": "10.0.0.1"
+         }
+        ]
+       }
+      },
+      "index": 200
+     }
+    ]
+   }
+  ]
+ ]
+}

@@ -1,0 +1,165 @@
+{
+ "node": "spine1",
+ "pattern": "/network-instance[name=default]/route-table/next-hop-group[index=*]",
+ "updates": [
+  [
+   "/srl_nokia-network-instance:network-instance[name=default]/route-table",
+   {
+    "srl_nokia-ip-route-tables:next-hop-group": [
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:25.514Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17939815",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17939814",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:30.599Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17939816",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17939815",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:30.599Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17939817",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17939816",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:30.599Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17939819",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "3",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:30.767Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17939820",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17939818",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:30.767Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17939821",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17939819",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:31.285Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17939823",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17939821",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     },
+     {
+      "backup-active": false,
+      "backup-next-hop-group": "0",
+      "fib-programming": {
+       "last-failed-operation-type": "none",
+       "last-successful-operation-timestamp": "2026-12-19T17:51:31.285Z",
+       "last-successful-operation-type": "add",
+       "pending-operation-type": "none"
+      },
+      "index": "17939824",
+      "next-hop": [
+       {
+        "id": 0,
+        "next-hop": "17939822",
+        "resolved": "not-applicable",
+        "resource-allocation-failed": false
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ ]
+}

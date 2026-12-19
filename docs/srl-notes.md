@@ -2,6 +2,18 @@
 
 What was tried on a live SR Linux 26.7.2 node, and what came of it. Newest first.
 
+## Phase 6 (December 19, 2026)
+
+- A cancelled commit-confirmed change stays in `/system/configuration/commit` with status `failed` and its
+  `persist-id`; a confirmed one shows once, as `complete`. On leaf1 after the Phase 6 check: two `failed`
+  (the cancelled fault and manual-change windows), then two `complete` (web, then reset).
+- With `rt_mismatch` (leaf2 gets a different route target) leaf1 has 0 IMET destinations for VNI 10100 and
+  h1 gets no reply from h2, so C3 and C4 fail as Section 3.10 expects.
+- With web applied, the 1472-byte don't-fragment ping from h1 to h2 crosses VXLAN, so the lab MTU holds a
+  1500-byte frame plus the VXLAN header.
+- A gNMI CONFIG Get of `/network-instance[name=*]` returns `default` and `mgmt` on the baseline;
+  `/tunnel-interface[name=vxlan1]/vxlan-interface[index=*]` returns nothing until a service exists.
+
 ## Phase 5 (December 19, 2026)
 
 - The service payloads in `src/vca/render/services.py` validate on 26.7.2 and work: with web, app and

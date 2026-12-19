@@ -1,0 +1,196 @@
+{
+ "node": "leaf2",
+ "pattern": "/network-instance[name=*]",
+ "updates": [
+  [
+   "/",
+   {
+    "srl_nokia-network-instance:network-instance": [
+     {
+      "admin-state": "enable",
+      "interface": [
+       {
+        "name": "ethernet-1/49.0"
+       },
+       {
+        "name": "ethernet-1/50.0"
+       },
+       {
+        "name": "system0.0"
+       }
+      ],
+      "name": "default",
+      "protocols": {
+       "srl_nokia-bgp:bgp": {
+        "admin-state": "enable",
+        "afi-safi": [
+         {
+          "admin-state": "enable",
+          "afi-safi-name": "srl_nokia-common:ipv4-unicast",
+          "multipath": {
+           "ebgp": {
+            "maximum-paths": 2
+           }
+          }
+         }
+        ],
+        "autonomous-system": 65102,
+        "group": [
+         {
+          "afi-safi": [
+           {
+            "admin-state": "enable",
+            "afi-safi-name": "srl_nokia-common:evpn"
+           },
+           {
+            "admin-state": "disable",
+            "afi-safi-name": "srl_nokia-common:ipv4-unicast"
+           }
+          ],
+          "group-name": "overlay",
+          "local-as": {
+           "as-number": 65000
+          },
+          "peer-as": 65000,
+          "transport": {
+           "local-address": "10.0.0.2"
+          }
+         },
+         {
+          "export-policy": [
+           "export-loopbacks"
+          ],
+          "group-name": "underlay",
+          "import-policy": [
+           "accept-loopbacks"
+          ],
+          "peer-as": 65100
+         }
+        ],
+        "neighbor": [
+         {
+          "peer-address": "10.0.1.1",
+          "peer-group": "overlay"
+         },
+         {
+          "peer-address": "10.0.1.2",
+          "peer-group": "overlay"
+         },
+         {
+          "peer-address": "192.168.12.2",
+          "peer-group": "underlay"
+         },
+         {
+          "peer-address": "192.168.22.2",
+          "peer-group": "underlay"
+         }
+        ],
+        "router-id": "10.0.0.2"
+       }
+      },
+      "type": "srl_nokia-network-instance:default"
+     },
+     {
+      "admin-state": "enable",
+      "interface": [
+       {
+        "name": "irb0.100"
+       }
+      ],
+      "name": "ipvrf-tenant-a",
+      "protocols": {
+       "bgp-evpn": {
+        "srl_nokia-bgp-evpn:bgp-instance": [
+         {
+          "admin-state": "enable",
+          "ecmp": 2,
+          "evi": 501,
+          "id": 1,
+          "vxlan-interface": "vxlan1.501"
+         }
+        ]
+       },
+       "srl_nokia-bgp-vpn:bgp-vpn": {
+        "bgp-instance": [
+         {
+          "id": 1,
+          "route-target": {
+           "export-rt": "target:65000:50001",
+           "import-rt": "target:65000:50001"
+          }
+         }
+        ]
+       }
+      },
+      "type": "srl_nokia-network-instance:ip-vrf",
+      "vxlan-interface": [
+       {
+        "name": "vxlan1.501"
+       }
+      ]
+     },
+     {
+      "admin-state": "enable",
+      "interface": [
+       {
+        "name": "ethernet-1/1.100"
+       },
+       {
+        "name": "irb0.100"
+       }
+      ],
+      "name": "mac-web",
+      "protocols": {
+       "bgp-evpn": {
+        "srl_nokia-bgp-evpn:bgp-instance": [
+         {
+          "admin-state": "enable",
+          "ecmp": 2,
+          "evi": 100,
+          "id": 1,
+          "vxlan-interface": "vxlan1.100"
+         }
+        ]
+       },
+       "srl_nokia-bgp-vpn:bgp-vpn": {
+        "bgp-instance": [
+         {
+          "id": 1,
+          "route-target": {
+           "export-rt": "target:65000:10100",
+           "import-rt": "target:65000:10100"
+          }
+         }
+        ]
+       }
+      },
+      "type": "srl_nokia-network-instance:mac-vrf",
+      "vxlan-interface": [
+       {
+        "name": "vxlan1.100"
+       }
+      ]
+     },
+     {
+      "admin-state": "enable",
+      "description": "Management network instance",
+      "interface": [
+       {
+        "name": "mgmt0.0"
+       }
+      ],
+      "name": "mgmt",
+      "protocols": {
+       "srl_nokia-linux:linux": {
+        "export-neighbors": true,
+        "export-routes": true,
+        "import-routes": true
+       }
+      },
+      "type": "srl_nokia-network-instance:ip-vrf"
+     }
+    ]
+   }
+  ]
+ ]
+}

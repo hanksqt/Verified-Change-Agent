@@ -1,0 +1,218 @@
+{
+ "node": "leaf2",
+ "pattern": "/network-instance[name=ipvrf-*]/route-table/ipv4-unicast/route[ipv4-prefix=*][route-type=*][route-owner=*][id=*][origin-network-instance=*]",
+ "updates": [
+  [
+   "/",
+   {
+    "srl_nokia-network-instance:network-instance": [
+     {
+      "name": "ipvrf-tenant-a",
+      "route-table": {
+       "srl_nokia-ip-route-tables:ipv4-unicast": {
+        "route": [
+         {
+          "active": false,
+          "dynamic-load-balancing": false,
+          "fib-programming": {
+           "last-failed-operation-type": "none",
+           "last-successful-operation-timestamp": "2026-12-19T23:14:18.287Z",
+           "last-successful-operation-type": "add",
+           "pending-operation-type": "none",
+           "suppressed": false
+          },
+          "id": 0,
+          "ipv4-prefix": "10.100.0.0/24",
+          "last-app-update": "2026-12-19T23:14:21.816Z",
+          "leakable": false,
+          "leaked": false,
+          "metric": 0,
+          "next-hop-group": "17948150",
+          "next-hop-group-network-instance": "ipvrf-tenant-a",
+          "origin-network-instance": "ipvrf-tenant-a",
+          "preference": 170,
+          "resilient-hash": false,
+          "route-limit-exceeded": false,
+          "route-owner": "bgp_evpn_mgr",
+          "route-type": "srl_nokia-common:bgp-evpn"
+         },
+         {
+          "active": true,
+          "dynamic-load-balancing": false,
+          "fib-programming": {
+           "last-failed-operation-type": "none",
+           "last-successful-operation-timestamp": "2026-12-19T23:14:18.287Z",
+           "last-successful-operation-type": "add",
+           "pending-operation-type": "none",
+           "suppressed": false
+          },
+          "id": 63,
+          "ipv4-prefix": "10.100.0.0/24",
+          "last-app-update": "2026-12-19T23:14:18.285Z",
+          "leakable": false,
+          "leaked": false,
+          "metric": 0,
+          "next-hop-group": "17948148",
+          "next-hop-group-network-instance": "ipvrf-tenant-a",
+          "origin-network-instance": "ipvrf-tenant-a",
+          "preference": 0,
+          "resilient-hash": false,
+          "route-limit-exceeded": false,
+          "route-owner": "net_inst_mgr",
+          "route-type": "srl_nokia-common:local"
+         },
+         {
+          "active": true,
+          "dynamic-load-balancing": false,
+          "fib-programming": {
+           "last-failed-operation-type": "none",
+           "last-successful-operation-timestamp": "2026-12-19T23:14:18.287Z",
+           "last-successful-operation-type": "add",
+           "pending-operation-type": "none",
+           "suppressed": false
+          },
+          "id": 63,
+          "ipv4-prefix": "10.100.0.1/32",
+          "last-app-update": "2026-12-19T23:14:18.285Z",
+          "leakable": false,
+          "leaked": false,
+          "metric": 0,
+          "next-hop-group": "17948147",
+          "next-hop-group-network-instance": "ipvrf-tenant-a",
+          "origin-network-instance": "ipvrf-tenant-a",
+          "preference": 0,
+          "resilient-hash": false,
+          "route-limit-exceeded": false,
+          "route-owner": "net_inst_mgr",
+          "route-type": "srl_nokia-common:host"
+         },
+         {
+          "active": true,
+          "dynamic-load-balancing": false,
+          "fib-programming": {
+           "last-failed-operation-type": "none",
+           "last-successful-operation-timestamp": "2026-12-19T23:14:27.863Z",
+           "last-successful-operation-type": "add",
+           "pending-operation-type": "none",
+           "suppressed": false
+          },
+          "id": 0,
+          "ipv4-prefix": "10.100.0.11/32",
+          "last-app-update": "2026-12-19T23:14:27.862Z",
+          "leakable": false,
+          "leaked": false,
+          "metric": 0,
+          "next-hop-group": "17948150",
+          "next-hop-group-network-instance": "ipvrf-tenant-a",
+          "origin-network-instance": "ipvrf-tenant-a",
+          "preference": 170,
+          "resilient-hash": false,
+          "route-limit-exceeded": false,
+          "route-owner": "bgp_evpn_mgr",
+          "route-type": "srl_nokia-common:bgp-evpn"
+         },
+         {
+          "active": true,
+          "dynamic-load-balancing": false,
+          "fib-programming": {
+           "suppressed": true
+          },
+          "id": 63,
+          "ipv4-prefix": "10.100.0.12/32",
+          "last-app-update": "2026-12-19T23:14:25.038Z",
+          "leakable": false,
+          "leaked": false,
+          "metric": 0,
+          "next-hop-group": "17948154",
+          "next-hop-group-network-instance": "ipvrf-tenant-a",
+          "origin-network-instance": "ipvrf-tenant-a",
+          "preference": 1,
+          "resilient-hash": false,
+          "route-limit-exceeded": false,
+          "route-owner": "arp_nd_mgr",
+          "route-type": "srl_nokia-common:arp-nd"
+         },
+         {
+          "active": true,
+          "dynamic-load-balancing": false,
+          "fib-programming": {
+           "last-failed-operation-type": "none",
+           "last-successful-operation-timestamp": "2026-12-19T23:14:18.287Z",
+           "last-successful-operation-type": "add",
+           "pending-operation-type": "none",
+           "suppressed": false
+          },
+          "id": 63,
+          "ipv4-prefix": "10.100.0.255/32",
+          "last-app-update": "2026-12-19T23:14:18.286Z",
+          "leakable": false,
+          "leaked": false,
+          "metric": 0,
+          "next-hop-group": "17948149",
+          "next-hop-group-network-instance": "ipvrf-tenant-a",
+          "origin-network-instance": "ipvrf-tenant-a",
+          "preference": 0,
+          "resilient-hash": false,
+          "route-limit-exceeded": false,
+          "route-owner": "net_inst_mgr",
+          "route-type": "srl_nokia-common:host"
+         },
+         {
+          "active": true,
+          "dynamic-load-balancing": false,
+          "fib-programming": {
+           "last-failed-operation-type": "none",
+           "last-successful-operation-timestamp": "2026-12-19T23:14:21.818Z",
+           "last-successful-operation-type": "modify",
+           "pending-operation-type": "none",
+           "suppressed": false
+          },
+          "id": 0,
+          "ipv4-prefix": "10.200.0.0/24",
+          "last-app-update": "2026-12-19T23:14:21.818Z",
+          "leakable": false,
+          "leaked": false,
+          "metric": 0,
+          "next-hop-group": "17948152",
+          "next-hop-group-network-instance": "ipvrf-tenant-a",
+          "origin-network-instance": "ipvrf-tenant-a",
+          "preference": 170,
+          "resilient-hash": false,
+          "route-limit-exceeded": false,
+          "route-owner": "bgp_evpn_mgr",
+          "route-type": "srl_nokia-common:bgp-evpn"
+         },
+         {
+          "active": true,
+          "dynamic-load-balancing": false,
+          "fib-programming": {
+           "last-failed-operation-type": "none",
+           "last-successful-operation-timestamp": "2026-12-19T23:14:21.818Z",
+           "last-successful-operation-type": "modify",
+           "pending-operation-type": "none",
+           "suppressed": false
+          },
+          "id": 0,
+          "ipv4-prefix": "10.200.0.13/32",
+          "last-app-update": "2026-12-19T23:14:21.817Z",
+          "leakable": false,
+          "leaked": false,
+          "metric": 0,
+          "next-hop-group": "17948151",
+          "next-hop-group-network-instance": "ipvrf-tenant-a",
+          "origin-network-instance": "ipvrf-tenant-a",
+          "preference": 170,
+          "resilient-hash": false,
+          "route-limit-exceeded": false,
+          "route-owner": "bgp_evpn_mgr",
+          "route-type": "srl_nokia-common:bgp-evpn"
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  ]
+ ]
+}

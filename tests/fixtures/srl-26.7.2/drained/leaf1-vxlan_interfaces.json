@@ -1,0 +1,203 @@
+{
+ "node": "leaf1",
+ "pattern": "/tunnel-interface[name=vxlan1]/vxlan-interface[index=*]",
+ "updates": [
+  [
+   "/srl_nokia-tunnel-interfaces:tunnel-interface[name=vxlan1]",
+   {
+    "vxlan-interface": [
+     {
+      "bridge-table": {
+       "srl_nokia-tunnel-interfaces-vxlan-interface-bridge-table-multicast-destinations:multicast-destinations": {
+        "destination": [
+         {
+          "destination-index": "17896924",
+          "multicast-forwarding": "BUM",
+          "vni": 10100,
+          "vtep": "10.0.0.2"
+         }
+        ],
+        "multicast-limit": {
+         "current-usage": 1,
+         "maximum-entries": 768
+        }
+       },
+       "srl_nokia-tunnel-interfaces-vxlan-interface-bridge-table-unicast-destinations:unicast-destinations": {
+        "destination": [
+         {
+          "destination-index": "17896924",
+          "mac-table": {
+           "mac": [
+            {
+             "address": "1A:16:05:FF:00:41",
+             "last-update": "2026-12-19T23:14:22.000Z",
+             "type": "evpn-static"
+            },
+            {
+             "address": "AA:C1:AB:6B:02:A0",
+             "last-update": "2026-12-19T23:14:26.000Z",
+             "type": "evpn"
+            }
+           ]
+          },
+          "statistics": {
+           "active-entries": "2",
+           "failed-entries": "0",
+           "mac-type": [
+            {
+             "active-entries": "1",
+             "failed-entries": "0",
+             "total-entries": "1",
+             "type": "evpn"
+            },
+            {
+             "active-entries": "1",
+             "failed-entries": "0",
+             "total-entries": "1",
+             "type": "evpn-static"
+            }
+           ],
+           "total-entries": "2"
+          },
+          "vni": 10100,
+          "vtep": "10.0.0.2"
+         }
+        ]
+       },
+       "srl_nokia-tunnel-interfaces-vxlan-interface-bridge-table:statistics": {
+        "active-entries": "2",
+        "failed-entries": "0",
+        "mac-type": [
+         {
+          "active-entries": "1",
+          "failed-entries": "0",
+          "total-entries": "1",
+          "type": "evpn"
+         },
+         {
+          "active-entries": "1",
+          "failed-entries": "0",
+          "total-entries": "1",
+          "type": "evpn-static"
+         }
+        ],
+        "total-entries": "2"
+       }
+      },
+      "egress": {
+       "source-ip": "use-system-ipv4-address"
+      },
+      "index": 100,
+      "ingress": {
+       "vni": 10100
+      },
+      "oper-state": "up",
+      "type": "srl_nokia-interfaces:bridged"
+     },
+     {
+      "bridge-table": {
+       "srl_nokia-tunnel-interfaces-vxlan-interface-bridge-table-multicast-destinations:multicast-destinations": {
+        "destination": [
+         {
+          "destination-index": "17896926",
+          "multicast-forwarding": "BUM",
+          "vni": 10200,
+          "vtep": "10.0.0.3"
+         }
+        ],
+        "multicast-limit": {
+         "current-usage": 1,
+         "maximum-entries": 768
+        }
+       },
+       "srl_nokia-tunnel-interfaces-vxlan-interface-bridge-table-unicast-destinations:unicast-destinations": {
+        "destination": [
+         {
+          "destination-index": "17896926",
+          "mac-table": {
+           "mac": [
+            {
+             "address": "1A:D4:06:FF:00:41",
+             "last-update": "2026-12-19T23:14:21.000Z",
+             "type": "evpn-static"
+            },
+            {
+             "address": "AA:C1:AB:5D:BE:97",
+             "last-update": "2026-12-19T23:14:21.000Z",
+             "type": "evpn"
+            }
+           ]
+          },
+          "statistics": {
+           "active-entries": "2",
+           "failed-entries": "0",
+           "mac-type": [
+            {
+             "active-entries": "1",
+             "failed-entries": "0",
+             "total-entries": "1",
+             "type": "evpn"
+            },
+            {
+             "active-entries": "1",
+             "failed-entries": "0",
+             "total-entries": "1",
+             "type": "evpn-static"
+            }
+           ],
+           "total-entries": "2"
+          },
+          "vni": 10200,
+          "vtep": "10.0.0.3"
+         }
+        ]
+       },
+       "srl_nokia-tunnel-interfaces-vxlan-interface-bridge-table:statistics": {
+        "active-entries": "2",
+        "failed-entries": "0",
+        "mac-type": [
+         {
+          "active-entries": "1",
+          "failed-entries": "0",
+          "total-entries": "1",
+          "type": "evpn"
+         },
+         {
+          "active-entries": "1",
+          "failed-entries": "0",
+          "total-entries": "1",
+          "type": "evpn-static"
+         }
+        ],
+        "total-entries": "2"
+       }
+      },
+      "egress": {
+       "source-ip": "use-system-ipv4-address"
+      },
+      "index": 200,
+      "ingress": {
+       "vni": 10200
+      },
+      "oper-state": "up",
+      "type": "srl_nokia-interfaces:bridged"
+     },
+     {
+      "egress": {
+       "inner-ethernet-header": {
+        "used-source-mac": "1A:99:04:FF:00:00"
+       },
+       "source-ip": "use-system-ipv4-address"
+      },
+      "index": 501,
+      "ingress": {
+       "vni": 50001
+      },
+      "oper-state": "up",
+      "type": "srl_nokia-interfaces:routed"
+     }
+    ]
+   }
+  ]
+ ]
+}

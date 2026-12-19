@@ -35,6 +35,7 @@ dev = [
 
 # Each CLI is added in the phase that creates its module (docs/decisions.md, row 21).
 [project.scripts]
+vca = "vca.cli.vca:app"
 vca-dev = "vca.cli.vca_dev:app"
 vca-lab = "vca.cli.vca_lab:app"
 

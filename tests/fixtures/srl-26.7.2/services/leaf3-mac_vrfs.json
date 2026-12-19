@@ -1,0 +1,241 @@
+{
+ "node": "leaf3",
+ "pattern": "/network-instance[name=mac-*]",
+ "updates": [
+  [
+   "/",
+   {
+    "srl_nokia-network-instance:network-instance": [
+     {
+      "admin-state": "enable",
+      "bridge-table": {
+       "mac-duplication": {
+        "srl_nokia-bridge-table-mac-duplication-entries:duplicate-entries": {}
+       },
+       "mac-learning": {
+        "mac-relearn-only": false,
+        "oper-mac-learning": "up",
+        "srl_nokia-bridge-table-mac-learning-entries:learnt-entries": {
+         "mac": [
+          {
+           "address": "AA:C1:AB:5D:BE:97",
+           "aging": "300",
+           "destination": "ethernet-1/1.200",
+           "last-update": "2026-12-19T23:14:31.000Z"
+          }
+         ]
+        }
+       },
+       "srl_nokia-bridge-table-mac-table:mac-table": {
+        "mac": [
+         {
+          "address": "00:00:5E:00:01:01",
+          "destination": "irb-interface",
+          "destination-index": "0",
+          "destination-type": "irb-interface",
+          "group-based-policy-tag": 0,
+          "is-protected": false,
+          "last-update": "2026-12-19T23:14:18.000Z",
+          "type": "irb-interface-anycast"
+         },
+         {
+          "address": "1A:99:04:FF:00:41",
+          "destination": "vxlan-interface:vxlan1.200 vtep:10.0.0.1 vni:10200",
+          "destination-index": "17967642",
+          "destination-type": "vxlan",
+          "group-based-policy-tag": 0,
+          "is-protected": true,
+          "last-update": "2026-12-19T23:14:22.000Z",
+          "type": "evpn-static"
+         },
+         {
+          "address": "1A:D4:06:FF:00:41",
+          "destination": "irb-interface",
+          "destination-index": "0",
+          "destination-type": "irb-interface",
+          "group-based-policy-tag": 0,
+          "is-protected": true,
+          "last-update": "2026-12-19T23:14:18.000Z",
+          "type": "irb-interface"
+         },
+         {
+          "address": "AA:C1:AB:47:BC:9F",
+          "destination": "vxlan-interface:vxlan1.200 vtep:10.0.0.1 vni:10200",
+          "destination-index": "17967642",
+          "destination-type": "vxlan",
+          "group-based-policy-tag": 0,
+          "is-protected": false,
+          "last-update": "2026-12-19T23:14:19.000Z",
+          "type": "evpn"
+         },
+         {
+          "address": "AA:C1:AB:5D:BE:97",
+          "destination": "ethernet-1/1.200",
+          "destination-index": "44",
+          "destination-type": "sub-interface",
+          "group-based-policy-tag": 0,
+          "is-protected": false,
+          "last-update": "2026-12-19T23:14:10.000Z",
+          "type": "learnt"
+         }
+        ]
+       },
+       "srl_nokia-bridge-table-mac-table:statistics": {
+        "active-entries": "5",
+        "failed-entries": "0",
+        "mac-type": [
+         {
+          "active-entries": "0",
+          "failed-entries": "0",
+          "total-entries": "0",
+          "type": "static"
+         },
+         {
+          "active-entries": "0",
+          "failed-entries": "0",
+          "total-entries": "0",
+          "type": "duplicate"
+         },
+         {
+          "active-entries": "1",
+          "failed-entries": "0",
+          "total-entries": "1",
+          "type": "learnt"
+         },
+         {
+          "active-entries": "1",
+          "failed-entries": "0",
+          "total-entries": "1",
+          "type": "irb-interface"
+         },
+         {
+          "active-entries": "1",
+          "failed-entries": "0",
+          "total-entries": "1",
+          "type": "evpn"
+         },
+         {
+          "active-entries": "1",
+          "failed-entries": "0",
+          "total-entries": "1",
+          "type": "evpn-static"
+         },
+         {
+          "active-entries": "1",
+          "failed-entries": "0",
+          "total-entries": "1",
+          "type": "irb-interface-anycast"
+         },
+         {
+          "active-entries": "0",
+          "failed-entries": "0",
+          "total-entries": "0",
+          "type": "proxy-anti-spoof"
+         },
+         {
+          "active-entries": "0",
+          "failed-entries": "0",
+          "total-entries": "0",
+          "type": "reserved"
+         },
+         {
+          "active-entries": "0",
+          "failed-entries": "0",
+          "total-entries": "0",
+          "type": "eth-cfm"
+         },
+         {
+          "active-entries": "0",
+          "failed-entries": "0",
+          "total-entries": "0",
+          "type": "irb-interface-vrrp"
+         }
+        ],
+        "total-entries": "5"
+       },
+       "srl_nokia-bridge-table-reserved-macs:reserved-macs": {}
+      },
+      "interface": [
+       {
+        "bridge-table": {
+         "mac-relearn-only": false,
+         "multicast-forwarding": "BUM",
+         "oper-mac-learning": "up"
+        },
+        "index": "44",
+        "name": "ethernet-1/1.200",
+        "oper-state": "up"
+       },
+       {
+        "index": "45",
+        "name": "irb0.200",
+        "oper-state": "up"
+       }
+      ],
+      "name": "mac-app",
+      "oper-mac-vrf-mtu": 9228,
+      "oper-state": "up",
+      "protocols": {
+       "bgp-evpn": {
+        "srl_nokia-bgp-evpn:bgp-instance": [
+         {
+          "admin-state": "enable",
+          "ecmp": 2,
+          "encapsulation-type": "vxlan",
+          "evi": 200,
+          "group-based-policy": {
+           "add-community": false,
+           "install-from-community": false
+          },
+          "id": 1,
+          "multi-homing-mode": "network",
+          "oper-state": "up",
+          "vxlan-interface": "vxlan1.200"
+         }
+        ]
+       },
+       "srl_nokia-bgp-vpn:bgp-vpn": {
+        "bgp-instance": [
+         {
+          "id": 1,
+          "route-distinguisher": {
+           "rd": "10.0.0.3:200",
+           "route-distinguisher-origin": "auto-derived-from-evi"
+          },
+          "route-target": {
+           "export-route-target-origin": "manual",
+           "export-rt": "target:65000:10200",
+           "import-route-target-origin": "manual",
+           "import-rt": "target:65000:10200"
+          }
+         }
+        ]
+       },
+       "srl_nokia-linux:linux": {}
+      },
+      "route-table": {
+       "srl_nokia-ip-route-tables:ipv4-unicast": {},
+       "srl_nokia-ip-route-tables:ipv6-unicast": {}
+      },
+      "srl_nokia-aft:afts": {},
+      "srl_nokia-programming-errors:programming-errors": {},
+      "srl_nokia-table-connections:table-connections": {
+       "admin-state": "disable"
+      },
+      "tunnel-table": {
+       "srl_nokia-tunnel-tables:ipv4": {},
+       "srl_nokia-tunnel-tables:ipv6": {}
+      },
+      "type": "srl_nokia-network-instance:mac-vrf",
+      "vxlan-interface": [
+       {
+        "name": "vxlan1.200",
+        "oper-state": "up"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ ]
+}

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Phase 6: Verification engine and probes
+- `checks/policy.py` is P1: the intent against the SoT and what the leaves really hold, with reason codes.
+- `checks/snapshot.py` saves the fabric before a change (sessions, IMET, MAC and route counts, a config hash
+  per network instance, the last commit id and the SoT services) to `run/snapshots/<id>.json`.
+- `checks/precheck.py` runs P1, P3, P4 and P5; `checks/postcheck.py` runs C1 to C7 inside the rollback
+  window, polled every 2 s for up to 45 s, with one table of expectations per intent type.
+- `checks/probe.py` pings only lab hosts and addresses from `sot/fabric.yaml`.
+- `vca verify pre <intent.yaml>` and `vca verify post <intent.yaml> --baseline <snapshot>`.
+
 ### Phase 5: Intent models, renderer and the diff-scope guard
 - `intent.py` models the seven intent types (pydantic, discriminated on `type`); `schemas/intent.schema.json`
   is generated from them.

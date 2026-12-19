@@ -16,6 +16,7 @@ class PathSpec:
     baseline: bool  # has data on the baseline fabric, before any service exists
     note: str
     release: str = "26.7.2"
+    config: bool = False  # read with GetRequest type CONFIG: configuration only, no state
 
 
 SWITCHES = ("spine", "leaf")
@@ -67,6 +68,23 @@ PATHS = [
         ("leaf",),
         False,
         "C1 and C3; the glob on name works, no MAC-VRF exists on the baseline",
+    ),
+    PathSpec(
+        "vxlan_interfaces",
+        "/tunnel-interface[name=vxlan1]/vxlan-interface[index=*]",
+        ("type", "ingress"),
+        ("leaf",),
+        False,
+        "P1; the VNIs actually configured on a leaf, whatever the SoT says",
+    ),
+    PathSpec(
+        "ni_config",
+        "/network-instance[name=*]",
+        (),
+        SWITCHES,
+        True,
+        "C7; configuration of every network instance, hashed per instance",
+        config=True,
     ),
     PathSpec(
         "imet",

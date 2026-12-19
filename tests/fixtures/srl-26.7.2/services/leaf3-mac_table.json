@@ -1,0 +1,72 @@
+{
+ "node": "leaf3",
+ "pattern": "/network-instance[name=mac-*]/bridge-table/mac-table/mac[address=*]",
+ "updates": [
+  [
+   "/",
+   {
+    "srl_nokia-network-instance:network-instance": [
+     {
+      "bridge-table": {
+       "srl_nokia-bridge-table-mac-table:mac-table": {
+        "mac": [
+         {
+          "address": "00:00:5E:00:01:01",
+          "destination": "irb-interface",
+          "destination-index": "0",
+          "destination-type": "irb-interface",
+          "group-based-policy-tag": 0,
+          "is-protected": false,
+          "last-update": "2026-12-19T23:14:18.000Z",
+          "type": "irb-interface-anycast"
+         },
+         {
+          "address": "1A:99:04:FF:00:41",
+          "destination": "vxlan-interface:vxlan1.200 vtep:10.0.0.1 vni:10200",
+          "destination-index": "17967642",
+          "destination-type": "vxlan",
+          "group-based-policy-tag": 0,
+          "is-protected": true,
+          "last-update": "2026-12-19T23:14:22.000Z",
+          "type": "evpn-static"
+         },
+         {
+          "address": "1A:D4:06:FF:00:41",
+          "destination": "irb-interface",
+          "destination-index": "0",
+          "destination-type": "irb-interface",
+          "group-based-policy-tag": 0,
+          "is-protected": true,
+          "last-update": "2026-12-19T23:14:18.000Z",
+          "type": "irb-interface"
+         },
+         {
+          "address": "AA:C1:AB:47:BC:9F",
+          "destination": "vxlan-interface:vxlan1.200 vtep:10.0.0.1 vni:10200",
+          "destination-index": "17967642",
+          "destination-type": "vxlan",
+          "group-based-policy-tag": 0,
+          "is-protected": false,
+          "last-update": "2026-12-19T23:14:19.000Z",
+          "type": "evpn"
+         },
+         {
+          "address": "AA:C1:AB:5D:BE:97",
+          "destination": "ethernet-1/1.200",
+          "destination-index": "44",
+          "destination-type": "sub-interface",
+          "group-based-policy-tag": 0,
+          "is-protected": false,
+          "last-update": "2026-12-19T23:14:10.000Z",
+          "type": "learnt"
+         }
+        ]
+       }
+      },
+      "name": "mac-app"
+     }
+    ]
+   }
+  ]
+ ]
+}
