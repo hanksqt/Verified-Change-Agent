@@ -1,0 +1,77 @@
+[project]
+name = "verified-change-agent"
+version = "0.1.0"
+description = "An AI change agent for an SR Linux EVPN-VXLAN fabric that proves every change before and after, and rolls back on its own."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "a2a-sdk[http-server]==1.4.1",
+    "anthropic==2.22.0",
+    "deepdiff==9.3.0",
+    "grpcio==1.86.1",
+    "httpx==0.29.0",
+    "jsonschema==4.26.0",
+    "mcp==2.3.0",
+    "opentelemetry-sdk==1.46.2",
+    "protobuf==7.37.0",
+    "pydantic==2.14.4",
+    "pyyaml==6.0.5",
+    "rfc8785==0.1.4",
+    "rich==15.0.0",
+    "typer==0.29.4",
+    "uvicorn==0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "grpcio-tools==1.86.1",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.8",
+]
+
+# Each CLI is added in the phase that creates its module (docs/decisions.md, row 21).
+# [project.scripts]
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "vca"
+
+[tool.uv]
+required-version = "==0.13.15"
+# Resolve as of the day Section 4.2 was verified, so transitive versions match it (decisions row 24).
+exclude-newer = "2026-12-18T00:00:00Z"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+extend-exclude = ["src/vca/device/_gen"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra --strict-markers"
+markers = [
+    "unit: pure tests, no Docker, no lab, no API key",
+    "sim: local processes against the simulated fabric",
+    "e2e_sim: the whole change loop on the simulator",
+    "lab: needs the Containerlab lab (laptop only)",
+    "slow: takes more than a few seconds",
+]
+
+[tool.coverage.run]
+source = ["vca"]
+omit = ["*/vca/device/_gen/*"]
