@@ -10,6 +10,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 import grpc
+from google.protobuf.duration_pb2 import Duration
 
 from vca.device import pathparse
 from vca.device._gen import gnmi_ext_pb2, gnmi_pb2, gnmi_pb2_grpc
@@ -88,6 +89,18 @@ def set_request(
     return req
 
 
+def _duration(seconds: int) -> Duration:
+    if seconds <= 0:
+        raise ValueError(f"rollback window must be positive, got {seconds}")
+    return Duration(seconds=seconds)
+
+
+def commit_start(commit_id: str, seconds: int) -> gnmi_ext_pb2.Commit:
+    """Start a confirmed commit: the device reverts it unless confirmed within `seconds`."""
+    request = gnmi_ext_pb2.CommitRequest(rollback_duration=_duration(seconds))
+    return gnmi_ext_pb2.Commit(id=commit_id, commit=request)
+
+
 def _updates(notification: gnmi_pb2.Notification) -> list[Update]:
     prefix = list(notification.prefix.elem)
     return [
@@ -145,6 +158,18 @@ class GnmiClient:
         self, ops: Iterable[Op], commit: gnmi_ext_pb2.Commit | None = None
     ) -> gnmi_pb2.SetResponse:
         return self._call("Set", set_request(ops, commit))
+
+    def confirm(self, commit_id: str) -> gnmi_pb2.SetResponse:
+        commit = gnmi_ext_pb2.Commit(id=commit_id, confirm=gnmi_ext_pb2.CommitConfirm())
+        return self.set([], commit)
+
+    def cancel(self, commit_id: str) -> gnmi_pb2.SetResponse:
+        commit = gnmi_ext_pb2.Commit(id=commit_id, cancel=gnmi_ext_pb2.CommitCancel())
+        return self.set([], commit)
+
+    def set_rollback_duration(self, commit_id: str, seconds: int) -> gnmi_pb2.SetResponse:
+        action = gnmi_ext_pb2.CommitSetRollbackDuration(rollback_duration=_duration(seconds))
+        return self.set([], gnmi_ext_pb2.Commit(id=commit_id, set_rollback_duration=action))
 
     def _subscription(self, paths: list[str], mode: str) -> gnmi_pb2.SubscribeRequest:
         stream = mode == "STREAM"

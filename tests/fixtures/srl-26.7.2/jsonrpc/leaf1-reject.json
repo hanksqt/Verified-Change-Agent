@@ -1,0 +1,23 @@
+{
+ "request": {
+  "id": 5,
+  "jsonrpc": "2.0",
+  "method": "set",
+  "params": {
+   "commands": [
+    {
+     "action": "update",
+     "path": "/system/configuration/confirmed-reject"
+    }
+   ],
+   "datastore": "tools"
+  }
+ },
+ "response": {
+  "id": 5,
+  "jsonrpc": "2.0",
+  "result": [
+   {}
+  ]
+ }
+}

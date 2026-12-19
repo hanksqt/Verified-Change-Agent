@@ -1,0 +1,24 @@
+{
+ "request": {
+  "id": 1,
+  "jsonrpc": "2.0",
+  "method": "set",
+  "params": {
+   "commands": [
+    {
+     "action": "update",
+     "path": "/system/configuration/confirmed-reject"
+    }
+   ],
+   "datastore": "tools"
+  }
+ },
+ "response": {
+  "error": {
+   "code": -1,
+   "message": "Commit confirmed reject command ignored (no commit confirmed in progress)"
+  },
+  "id": 1,
+  "jsonrpc": "2.0"
+ }
+}

@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Phase 4: Confirmed transactions and crash safety
+- `device/tx.py` writes a change to several devices as gNMI commit-confirmed Sets named by the change id,
+  cancels the ones already written when one fails, and holds a PID lock file so only one change runs.
+- Reconciliation at start settles changes left in flight after a crash, from each device's commit list
+  and its config before and after the change.
+- A JSON-RPC confirm-timeout fallback, off by default.
+- `sim/gnmi_server.py`, a small TLS gNMI simulator that answers commit confirmed the way SR Linux 26.7.2
+  did on the lab. Measured there: a 30 s window reverted after 29.9 s, and after `kill -9` the devices
+  reverted on their own.
+
+### Phase 3: Device layer
+- gNMI client (Get, Set, Subscribe) and JSON-RPC client (get, validate, diff, set) with TLS verified
+  against the lab CA.
+- `src/vca/paths.py` lists every SR Linux path the code reads; `vca-dev paths verify` reads them all on
+  the lab and `vca-dev record` saves fixtures for the unit tests.
+
+### Phase 2: Source of truth and baseline fabric
+- `sot/` describes the fabric; `vca-lab secrets` and `vca-lab startup` render startup configs from it.
+- `make lab-up` deploys five SR Linux switches, four hosts and an FRR WAN router with an EVPN-VXLAN
+  underlay and overlay that come up healthy.
+
 ### Phase 1: Python project, tooling, CI and gNMI stubs
 - Locked project on Python 3.14 and uv 0.13.15, with every version from Section 4.2 of the spec.
 - gNMI protos vendored from openconfig/gnmi v0.14.1; `make protos` generates stubs that carry the Commit

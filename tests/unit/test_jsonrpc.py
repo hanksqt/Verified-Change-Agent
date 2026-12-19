@@ -95,3 +95,46 @@ def test_a_reply_that_is_not_json_rpc_raises():
     )
     with pytest.raises(JsonRpcError, match="not a JSON-RPC reply"):
         client.get(["/system"])
+
+
+def recorded_request(name):
+    return json.loads((FIXTURES / f"leaf1-{name}.json").read_text())["request"]
+
+
+def test_the_fallback_starts_with_confirm_timeout_and_rejects_through_tools():
+    from vca.device.tx import JsonRpcDevice
+
+    seen = []
+    device = JsonRpcDevice(replay("set-confirm-timeout", seen))
+    device.start(
+        [("update", "/interface[name=ethernet-1/2]", {"description": "p4-rpc"})], "ignored", 60
+    )
+    device.confirm("ignored")
+    device.cancel("ignored")
+
+    assert seen[0]["params"] == recorded_request("set-confirm-timeout")["params"]
+    assert seen[1]["params"]["datastore"] == "tools"
+    assert seen[1]["params"]["commands"] == [
+        {"action": "update", "path": "/system/configuration/confirmed-accept"}
+    ]
+    assert seen[2]["params"] == recorded_request("reject")["params"]
+
+
+def test_the_fallback_maps_device_refusals_to_aborted():
+    from vca.device.gnmi import AbortedError
+    from vca.device.tx import JsonRpcDevice
+
+    with pytest.raises(AbortedError, match="no commit confirmed in progress"):
+        JsonRpcDevice(replay("reject-nothing-pending")).cancel("x")
+    with pytest.raises(AbortedError, match="commit confirmed in progress"):
+        JsonRpcDevice(replay("set-while-pending")).start([], "x", 60)
+
+
+def test_the_fallback_reads_pending_state_and_refuses_extend():
+    from vca.device.gnmi import DeviceError
+    from vca.device.tx import JsonRpcDevice
+
+    assert JsonRpcDevice(replay("get-commits-pending")).commit_status("x") == "unconfirmed"
+    assert JsonRpcDevice(replay("set-confirm-timeout")).read(["/a"]) == {"/a": [["/a", {}]]}
+    with pytest.raises(DeviceError, match="JSON-RPC"):
+        JsonRpcDevice(replay("set-confirm-timeout")).extend("x", 60)

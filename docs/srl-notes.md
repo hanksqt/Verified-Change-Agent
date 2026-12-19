@@ -2,6 +2,24 @@
 
 What was tried on a live SR Linux 26.7.2 node, and what came of it. Newest first.
 
+## Phase 4 (December 19, 2026)
+
+- Commit Confirmed over gNMI: the commit list entry gets `persist-id` = the client's commit id, `type private`,
+  `name grpcrpc-N`, `status unconfirmed`; then `complete` (confirm) or `failed` (cancel, timer).
+- While one is pending, a second commit request and a plain Set get `ABORTED` "Cannot commit transaction
+  (commit confirmed in progress)". Confirm or cancel with another id: `ABORTED` "Commit confirmed was started
+  for candidate 'grpcrpc-N' with persist-id 'A' (cannot reject commit using persist-id 'B')". With nothing
+  pending: `ABORTED` "Commit confirmed confirm (reject, reset-timeout) command ignored (no commit confirmed in
+  progress)".
+- A schema error in a commit-confirmed Set is `INVALID_ARGUMENT` and leaves nothing pending.
+- `set_rollback_duration` restarts the timer from the call.
+- A gNMI Get of an unset leaf answers with no updates (not NOT_FOUND).
+- JSON-RPC fallback: `set` with `"confirm-timeout": N` starts a confirmed commit with an empty persist-id;
+  `set` with `"datastore": "tools"` and path `/system/configuration/confirmed-accept` or `confirmed-reject`
+  ends it, as `vca-rw`. The same "commit confirmed in progress" texts come back as JSON-RPC errors.
+- A WSL restart restarts the lab containers through Docker's restart policy, but without their links,
+  host addresses, `/etc/hosts` entries or wan1. `make lab-up` (deploy with `--reconfigure`) restores the lab.
+
 ## Phase 3 (December 19, 2026)
 
 - A gNMI Get with wildcards answers with one update per request: its path is the deepest concrete prefix

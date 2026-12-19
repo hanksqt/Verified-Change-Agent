@@ -110,5 +110,11 @@ class JsonRpcClient:
             params["confirm-timeout"] = confirm_timeout
         return self._call("set", params)
 
+    def tools(self, path: str) -> list:
+        """Run a tools command, such as /system/configuration/confirmed-accept."""
+        return self._call(
+            "set", {"datastore": "tools", "commands": [{"action": "update", "path": path}]}
+        )
+
     def cli(self, commands: list[str]) -> list:
         return self._call("cli", {"commands": commands, "output-format": "text"})

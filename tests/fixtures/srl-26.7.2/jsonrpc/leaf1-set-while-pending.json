@@ -1,0 +1,27 @@
+{
+ "request": {
+  "id": 4,
+  "jsonrpc": "2.0",
+  "method": "set",
+  "params": {
+   "commands": [
+    {
+     "action": "update",
+     "path": "/interface[name=ethernet-1/2]",
+     "value": {
+      "description": "p4-rpc2"
+     }
+    }
+   ],
+   "confirm-timeout": 60
+  }
+ },
+ "response": {
+  "error": {
+   "code": -1,
+   "message": "Cannot commit transaction (commit confirmed in progress)"
+  },
+  "id": 4,
+  "jsonrpc": "2.0"
+ }
+}

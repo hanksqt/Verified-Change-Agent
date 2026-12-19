@@ -85,3 +85,49 @@ def test_an_unknown_op_is_refused():
 )
 def test_typed_values_decode_to_python(typed, value):
     assert gnmi.decode(typed) == value
+
+
+def test_commit_start_carries_the_id_and_the_rollback_window():
+    commit = gnmi.commit_start("0193-change", 120)
+    assert commit.id == "0193-change"
+    assert commit.WhichOneof("action") == "commit"
+    assert commit.commit.rollback_duration.seconds == 120
+    assert commit.commit.rollback_duration.nanos == 0
+
+
+@pytest.mark.parametrize("seconds", [0, -5])
+def test_a_rollback_window_must_be_positive(seconds):
+    with pytest.raises(ValueError, match="positive"):
+        gnmi.commit_start("c1", seconds)
+
+
+class _RecordingStub:
+    def __init__(self):
+        self.requests = []
+
+    def Set(self, request, metadata, timeout):  # noqa: N802 - gRPC method name
+        self.requests.append(request)
+        return gnmi.gnmi_pb2.SetResponse()
+
+
+@pytest.mark.parametrize(
+    ("call", "args", "action"),
+    [
+        ("confirm", ("c1",), "confirm"),
+        ("cancel", ("c1",), "cancel"),
+        ("set_rollback_duration", ("c1", 300), "set_rollback_duration"),
+    ],
+)
+def test_confirm_cancel_and_extend_send_only_the_extension(call, args, action):
+    client = gnmi.GnmiClient("127.0.0.1:1", ca_file=None, username="u", password="p")
+    client._stub = stub = _RecordingStub()
+    getattr(client, call)(*args)
+    client.close()
+
+    (request,) = stub.requests
+    assert not (request.update or request.replace or request.delete)
+    (ext,) = request.extension
+    assert ext.commit.id == "c1"
+    assert ext.commit.WhichOneof("action") == action
+    if action == "set_rollback_duration":
+        assert ext.commit.set_rollback_duration.rollback_duration.seconds == 300
