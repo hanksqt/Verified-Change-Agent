@@ -1,0 +1,34 @@
+# Local only
+CLAUDE.md
+.claude/
+.env
+.env.*
+.secrets/
+
+# Generated
+run/
+lab/clab-vca/
+src/vca/device/_gen/*
+!src/vca/device/_gen/__init__.py
+*.key
+*.pem
+*.bak
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
