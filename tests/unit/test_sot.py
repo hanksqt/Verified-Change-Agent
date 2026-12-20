@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from vca import intent as intent_module
 from vca import sot
 
 REPO = Path(__file__).resolve().parents[2]
@@ -117,3 +118,38 @@ def test_a_bad_service_file_is_refused_with_its_name(tmp_path, file, data, messa
     (root / "sot" / "services" / file).write_text(yaml.safe_dump(data))
     with pytest.raises(sot.SotError, match=f"{file}.*{message}"):
         sot.load(root)
+
+
+def _intent(name):
+    return intent_module.parse_intent(
+        yaml.safe_load((REPO / "tests/fixtures/intents" / f"{name}.yaml").read_text())
+    )
+
+
+@pytest.fixture
+def copied(tmp_path):
+    shutil.copytree(REPO / "sot", tmp_path / "sot")
+    return tmp_path
+
+
+def test_a_confirmed_create_and_delete_keep_sot_services_in_step(copied):
+    sot.record_change(copied, _intent("web-create"))
+    assert set(sot.load(copied).services) == {"web"}
+    sot.record_change(copied, _intent("web-delete"))
+    assert sot.load(copied).services == {}
+
+
+def test_attach_adds_the_member_and_detach_keeps_the_leaf_in_placement(copied):
+    sot.record_change(copied, _intent("app-create"))
+    sot.record_change(copied, _intent("app-detach-leaf1"))
+    current = sot.load(copied)
+    assert [(m.device, m.port) for m in current.services["app"].members] == [
+        ("leaf3", "ethernet-1/1")
+    ]
+    assert current.placement["app"] == ["leaf1", "leaf3"]  # the MAC-VRF outlives the detach
+    sot.record_change(copied, _intent("app-attach-leaf1"))
+    members = sot.load(copied).services["app"].members
+    assert [(m.device, m.port) for m in members] == [
+        ("leaf3", "ethernet-1/1"),
+        ("leaf1", "ethernet-1/2"),
+    ]

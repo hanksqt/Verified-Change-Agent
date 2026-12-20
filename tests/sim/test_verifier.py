@@ -5,18 +5,15 @@ see the verifier's token and the trace context it forwards. No device is reached
 import asyncio
 import json
 import shutil
-import socket
-import threading
-import time
 import uuid
 from pathlib import Path
 
 import httpx
 import pytest
-import uvicorn
 from a2a.client import ClientConfig, create_client
 from a2a.helpers import get_data_parts, get_text_parts, new_data_part
 from a2a.types import Message, Role, SendMessageRequest, TaskState
+from local_servers import free_port, recording, serve
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel
@@ -62,31 +59,6 @@ def get_state(device: str, path: str) -> State:
     found = entries([tuple(u) for u in data["updates"]], data["pattern"])
     return State(device=device, pattern=data["pattern"],
                  entries=[Entry(keys=e.keys, value=e.value) for e in found])  # fmt: skip
-
-
-def recording(app, seen: list[dict]):
-    async def wrapped(scope, receive, send):
-        if scope["type"] == "http":
-            seen.append({k.decode(): v.decode() for k, v in scope["headers"]})
-        await app(scope, receive, send)
-
-    return wrapped
-
-
-def free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
-def serve(app, port: int) -> uvicorn.Server:
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
-    threading.Thread(target=server.run, daemon=True).start()
-    deadline = time.monotonic() + 10
-    while not server.started:
-        assert time.monotonic() < deadline, "server did not start"
-        time.sleep(0.05)
-    return server
 
 
 @pytest.fixture(scope="module")
@@ -195,3 +167,12 @@ def test_a_host_other_than_127_0_0_1_is_refused(lab):
     got = httpx.get(lab["url"] + ".well-known/agent-card.json", headers={"Host": "evil.example"},
                     timeout=10)  # fmt: skip
     assert got.status_code == 400
+
+
+def test_a_request_from_a_browser_page_is_refused(lab):
+    # The card has no security scheme; a page the operator has open must not reach the agent.
+    body = {"jsonrpc": "2.0", "id": 1, "method": "SendMessage", "params": {}}
+    headers = {"Origin": "https://evil.example", "A2A-Version": "1.0"}
+    assert httpx.post(lab["url"], json=body, headers=headers, timeout=10).status_code == 403
+    got = httpx.get(lab["url"] + ".well-known/agent-card.json", headers=headers, timeout=10)
+    assert got.status_code == 403

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Phase 9: Change agent, approvals, operator CLI and brains
+- VCA Change Agent on 127.0.0.1:8301 (A2A, streaming) runs the 3.11 state machine: brain, `plan_change`,
+  the verifier's pre-check, then a wait for an approval that quotes the plan hash before apply, post-check
+  and confirm or cancel. Every move goes to `run/changes/<id>/record.json`, with one trace id per change.
+- No answer within `VCA_APPROVAL_TIMEOUT` (300 s, 10 s in the corpus) expires the change. Before it takes
+  new work, the agent settles any change a stopped agent left in flight.
+- The scripted brain reads the Appendix A.3 sentences. The Claude brain (`claude-haiku-5-5`) gets only the
+  read-only fabric-ro tools and a forced `submit_intent`, and logs token use to `run/usage.jsonl`.
+- `vca change`, `approve`, `reject`, `status`, `show`, `list` and `drift`.
+- `make services-up` also starts the change agent, and `make secrets` creates an empty
+  `.secrets/anthropic_api_key`. fabric-rw's write state moved to `apply.json`.
+
 ### Phase 8: Verifier agent (A2A)
 - VCA Verifier on 127.0.0.1:8302 (a2a-sdk, JSONRPC 1.0) answers pre-check and post-check requests with one
   verdict artifact, reading the fabric only through fabric-ro and probe.

@@ -198,7 +198,7 @@ def wait_until(check, seconds=5.0):
 
 
 def write_record(tmp_path, change_id, state):
-    path = tmp_path / "changes" / change_id / "record.json"
+    path = tmp_path / "changes" / change_id / "apply.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"change_id": change_id, "state": state}))
     return path

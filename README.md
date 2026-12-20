@@ -78,6 +78,15 @@ The verifier agent (`http://127.0.0.1:8302/`, A2A) runs the pre-checks before ap
 after apply. It reads the fabric only through fabric-ro and probe and judges only the stored plan whose
 hash it was given. `make services-up` starts it after the MCP servers.
 
+The operator talks to the change agent (`http://127.0.0.1:8301/`, A2A) through `vca`.
+`vca change "create segment web vlan 100 on leaf1 ethernet-1/1 and leaf2 ethernet-1/1"` prints the plan,
+its hash and the line to approve it. `vca approve <change_id> <hash>` applies it with commit confirmed,
+waits for the post-check and confirms it or rolls it back, and `vca reject <change_id>` drops it. With
+no answer in 5 minutes the change expires. `vca show <change_id>` prints one change and `vca list` all
+of them. The default brain reads only the documented sentences; `--brain claude` uses Claude Haiku 5.5
+with read-only tools and needs a key in `.secrets/anthropic_api_key`. Neither brain can write. The
+change agent's own code makes the write calls, after the approval.
+
 ## Results
 
 Not built yet (Phase 11).

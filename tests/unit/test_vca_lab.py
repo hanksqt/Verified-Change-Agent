@@ -16,7 +16,7 @@ from vca import sot
 from vca.cli import vca_lab
 
 REPO = Path(__file__).resolve().parents[2]
-SECRETS = ["srl_vca_rw", "srl_vca_ro", "approval_key", "mcp_tokens.json"]
+SECRETS = ["srl_vca_rw", "srl_vca_ro", "approval_key", "mcp_tokens.json", "anthropic_api_key"]
 
 
 @pytest.fixture
@@ -38,6 +38,14 @@ def test_secrets_are_created_private_with_random_values(root):
     assert re.fullmatch(r"[A-Za-z0-9]{24}", (root / ".secrets/srl_vca_rw").read_text())
     assert re.fullmatch(r"[0-9a-f]{64}", (root / ".secrets/approval_key").read_text())
     assert (root / ".secrets/srl_vca_rw").read_text() != (root / ".secrets/srl_vca_ro").read_text()
+    assert (root / ".secrets/anthropic_api_key").read_text() == ""  # the operator pastes a key
+
+
+def test_an_anthropic_key_the_operator_pasted_is_kept(root):
+    vca_lab.ensure_secrets(root)
+    (root / ".secrets/anthropic_api_key").write_text("pasted-by-the-operator\n")
+    assert vca_lab.ensure_secrets(root) == []
+    assert (root / ".secrets/anthropic_api_key").read_text() == "pasted-by-the-operator\n"
 
 
 def test_mcp_tokens_give_each_client_one_token_per_server_it_uses(root):
@@ -188,8 +196,10 @@ def test_services_up_starts_each_server_once_with_its_log(root):
     spawn = Spawned()
     started = vca_lab.services_up(root, spawn=spawn, alive=lambda pid, module: False,
                                   ready=spawn.listening.__contains__)  # fmt: skip
-    assert started == ["fabric-rw", "fabric-ro", "probe", "verifier"]  # MCP servers first
+    # the MCP servers first, then the verifier, then the change agent that needs all of them
+    assert started == ["fabric-rw", "fabric-ro", "probe", "verifier", "change-agent"]
     assert spawn.calls[3][0] == [sys.executable, "-m", "vca.agents.verifier.app"]
+    assert spawn.calls[4][0] == [sys.executable, "-m", "vca.agents.change.app"]
     argv, options = spawn.calls[1]
     assert argv == [sys.executable, "-m", "vca.mcp_servers.fabric_ro"]
     assert options["cwd"] == root and options["start_new_session"] is True
@@ -204,7 +214,7 @@ def test_services_up_leaves_a_running_server_alone(root):
     spawn = Spawned()
     started = vca_lab.services_up(root, spawn=spawn, ready=spawn.listening.__contains__,
                                   alive=lambda pid, module: pid == 777)  # fmt: skip
-    assert started == ["fabric-rw", "fabric-ro", "verifier"]
+    assert started == ["fabric-rw", "fabric-ro", "verifier", "change-agent"]
     assert (root / "run/pids/probe.pid").read_text() == "777"
 
 
@@ -219,14 +229,14 @@ def test_services_up_refuses_a_port_another_process_holds(root):
     assert [argv[-1] for argv, _ in spawn.calls] == ["vca.mcp_servers.fabric_rw"]
 
 
-def test_services_up_refuses_the_verifier_port_when_another_process_holds_it(root):
+@pytest.mark.parametrize(("name", "port"), [("verifier", 8302), ("change-agent", 8301)])
+def test_services_up_refuses_an_agent_port_when_another_process_holds_it(root, name, port):
     vca_lab.ensure_secrets(root)
     spawn = Spawned()
-    with pytest.raises(
-        vca_lab.LabError, match="verifier was not started: 127.0.0.1:8302 is in use"
-    ):
+    refused = f"{name} was not started: 127.0.0.1:{port} is in use"
+    with pytest.raises(vca_lab.LabError, match=refused):
         vca_lab.services_up(root, spawn=spawn, alive=lambda pid, module: False,
-                            ready=lambda port: port == 8302 or port in spawn.listening)  # fmt: skip
+                            ready=lambda p: p == port or p in spawn.listening)  # fmt: skip
 
 
 def test_services_up_needs_the_mcp_tokens(root):

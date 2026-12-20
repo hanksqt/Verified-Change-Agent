@@ -90,6 +90,28 @@ def remove_service(root: Path, name: str) -> None:
     (Path(root) / "sot" / "services" / f"{name}.yaml").unlink(missing_ok=True)
 
 
+def record_change(root: Path, wanted) -> None:
+    """Keep sot/services/ in step with a change the devices confirmed."""
+    current = load(root)
+    if wanted.type in ("l2_segment", "l3_tenant"):
+        if wanted.action == "create":
+            save_service(root, wanted)
+        else:
+            remove_service(root, wanted.name)
+    elif wanted.type in ("port_attach", "port_detach"):
+        seg = current.services[wanted.segment]
+        member = {"device": wanted.device, "port": wanted.port}
+        members = [m.model_dump() for m in seg.members]
+        members = (
+            members + [member]
+            if wanted.type == "port_attach"
+            else [m for m in members if m != member]
+        )
+        updated = parse_intent(seg.model_dump(mode="json") | {"members": members})
+        placement = current.placement.get(seg.name, []) + [wanted.device]
+        save_service(root, updated, placement=placement)
+
+
 def switch_roles(fabric: dict, members: list[str] | None = None) -> dict[str, str]:
     """Switch name to "spine" or "leaf", spines first. Underlay links put the spine on side a.
 

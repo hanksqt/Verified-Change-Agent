@@ -4,9 +4,13 @@ from pathlib import Path
 
 import pytest
 import yaml
+from a2a.helpers import get_data_parts, get_text_parts, new_data_part, new_text_part
+from a2a.types import Artifact, Message, Role, Task, TaskState, TaskStatus
 from typer.testing import CliRunner
 
 from vca import sot
+from vca.agents.change import records
+from vca.agents.change.statemachine import State
 from vca.checks import snapshot
 from vca.checks.core import CheckResult
 from vca.checks.probe import PingResult
@@ -146,3 +150,312 @@ def test_a_switch_that_cannot_diff_fails_p3_and_the_other_checks_still_run(lab, 
         == "P3  FAIL  P3 could not read the device diffs: clab-vca-leaf2: connection refused"
     )
     assert [line[:2] for line in lines] == ["P1", "P3", "P4", "P5"]
+
+
+# The change commands: the agent behind `ask` is faked; the sim test drives the real one.
+
+HASH = "3f1c9a7e5b2d" + "0" * 52
+REQUEST = "create segment web vlan 100 on leaf1 ethernet-1/1 and leaf2 ethernet-1/1"
+
+
+def task(state, *texts, data=None, artifact=None):
+    parts = [new_text_part(t) for t in texts] + ([new_data_part(data)] if data else [])
+    message = Message(role=Role.ROLE_AGENT, message_id="m1", parts=parts)
+    found = Task(id="t1", context_id="c1", status=TaskStatus(state=state, message=message))
+    if artifact is not None:
+        found.artifacts.append(Artifact(artifact_id="a1", parts=[new_data_part(artifact)]))
+    return found
+
+
+class Agent:
+    """Streams the lines it is given, then returns the task; `then` runs first (a record move)."""
+
+    def __init__(self, lines=(), reply=None, then=None, error=None):
+        self.lines, self.reply, self.then, self.error, self.calls = lines, reply, then, error, []
+
+    async def __call__(
+        self, url, parts, *, task_id="", context_id="", metadata=None, show, timeout
+    ):
+        self.calls.append(
+            {
+                "url": url,
+                "text": get_text_parts(parts),
+                "data": get_data_parts(parts),
+                "task_id": task_id,
+                "context_id": context_id,
+                "metadata": metadata,
+            }
+        )
+        if self.error:
+            raise vca.AgentError(self.error)
+        for line in self.lines:
+            show(line)
+        if self.then:
+            self.then()
+        return self.reply
+
+
+@pytest.fixture
+def ops(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    return tmp_path
+
+
+def use(monkeypatch, agent):
+    monkeypatch.setattr(vca, "ask", agent)
+    return agent
+
+
+def waiting(root, state=State.AWAITING_APPROVAL):
+    """A change as the agent leaves it while it waits for an answer."""
+    record = records.new(
+        root,
+        change_id=CHANGE,
+        task_id="t1",
+        context_id="c1",
+        requester="hank",
+        request=REQUEST,
+        brain="scripted",
+    )
+    record = records.move(root, record, State.PLANNING, intent={"type": "l2_segment"})
+    record = records.move(root, record, State.PRECHECK, plan_hash=HASH)
+    to = State.AWAITING_APPROVAL if state != State.REJECTED else State.REJECTED
+    record = records.move(root, record, to, summary="Creates segment web on leaf1 and leaf2.")
+    if state == State.EXPIRED:
+        record = records.move(root, record, State.EXPIRED, reason="no answer in 300 s")
+    return record
+
+
+def ends(root, *states):
+    def move():
+        record = records.load(root, CHANGE)
+        for state in states:
+            record = records.move(root, record, state)
+
+    return move
+
+
+def test_vca_change_sends_the_sentence_and_shows_the_plan_with_its_approve_line(ops, monkeypatch):
+    agent = use(
+        monkeypatch,
+        Agent(
+            lines=[
+                f"change {CHANGE} received",
+                "PLANNING",
+                "PRECHECK",
+                f"Creates segment web.\nApprove: vca approve {CHANGE} {HASH[:12]}",
+            ],
+            reply=task(TaskState.TASK_STATE_INPUT_REQUIRED, "Creates segment web."),
+        ),
+    )
+    result = invoke("change", REQUEST, "--requester", "hank")
+    assert result.exit_code == 0, result.output
+    assert result.output.splitlines()[1:3] == ["PLANNING", "PRECHECK"]
+    assert f"vca approve {CHANGE} {HASH[:12]}" in result.output
+    assert agent.calls == [
+        {
+            "url": "http://127.0.0.1:8301/",
+            "text": [REQUEST],
+            "data": [],
+            "task_id": "",
+            "context_id": "",
+            "metadata": {"brain": "scripted", "requester": "hank"},
+        }
+    ]
+
+
+def test_vca_change_takes_the_claude_brain_and_refuses_any_other(ops, monkeypatch):
+    agent = use(monkeypatch, Agent(reply=task(TaskState.TASK_STATE_INPUT_REQUIRED, "ok")))
+    assert invoke("change", REQUEST, "--brain", "claude").exit_code == 0
+    assert agent.calls[0]["metadata"]["brain"] == "claude"
+    assert invoke("change", REQUEST, "--brain", "gpt").exit_code == 2
+    assert len(agent.calls) == 1
+
+
+def test_a_rejected_change_exits_1_with_the_reason(ops, monkeypatch):
+    use(
+        monkeypatch,
+        Agent(
+            lines=["P1 failed: vlan_in_use"],
+            reply=task(TaskState.TASK_STATE_REJECTED, "P1 failed: vlan_in_use"),
+        ),
+    )
+    result = invoke("change", REQUEST)
+    assert result.exit_code == 1 and "vlan_in_use" in result.output
+
+
+def test_an_agent_that_is_down_is_a_one_line_error(ops, monkeypatch):
+    use(monkeypatch, Agent(error="cannot reach http://127.0.0.1:8301/: run make services-up"))
+    result = invoke("change", REQUEST)
+    assert result.exit_code == 1
+    assert result.output == "vca: cannot reach http://127.0.0.1:8301/: run make services-up\n"
+
+
+def test_vca_approve_answers_the_changes_task_with_the_hash_typed(ops, monkeypatch):
+    waiting(ops)
+    agent = use(
+        monkeypatch,
+        Agent(
+            lines=["APPLYING", "VERIFYING", "CONFIRMING", f"change {CHANGE} CONFIRMED"],
+            reply=task(TaskState.TASK_STATE_COMPLETED, f"change {CHANGE} CONFIRMED"),
+            then=ends(ops, State.APPLYING, State.VERIFYING, State.CONFIRMING, State.CONFIRMED),
+        ),
+    )
+    result = invoke("approve", CHANGE, HASH[:12], "--requester", "hank")
+    assert result.exit_code == 0, result.output
+    assert result.output.splitlines()[-1] == f"change {CHANGE} CONFIRMED"
+    assert agent.calls == [
+        {
+            "url": "http://127.0.0.1:8301/",
+            "text": [],
+            "data": [{"decision": "approve", "change_id": CHANGE, "plan_hash": HASH[:12]}],
+            "task_id": "t1",
+            "context_id": "c1",
+            "metadata": {"requester": "hank"},
+        }
+    ]
+
+
+def test_an_approval_that_ends_rolled_back_exits_1(ops, monkeypatch):
+    waiting(ops)
+    use(
+        monkeypatch,
+        Agent(
+            reply=task(TaskState.TASK_STATE_FAILED, "rolled back"),
+            then=ends(ops, State.APPLYING, State.ROLLING_BACK, State.ROLLED_BACK),
+        ),
+    )
+    assert invoke("approve", CHANGE, HASH[:12]).exit_code == 1
+
+
+def test_a_wrong_hash_exits_1_and_the_change_still_waits(ops, monkeypatch):
+    waiting(ops)
+    use(
+        monkeypatch,
+        Agent(
+            lines=["plan hash '000000000000' does not match this change's plan"],
+            reply=task(TaskState.TASK_STATE_INPUT_REQUIRED, "does not match"),
+        ),
+    )
+    result = invoke("approve", CHANGE, "000000000000")
+    assert result.exit_code == 1 and "does not match" in result.output
+    assert records.load(ops, CHANGE).state == State.AWAITING_APPROVAL
+
+
+def test_vca_reject_sends_reject_and_exits_0_when_the_change_ends_rejected(ops, monkeypatch):
+    waiting(ops)
+    agent = use(
+        monkeypatch,
+        Agent(
+            reply=task(TaskState.TASK_STATE_REJECTED, "rejected"), then=ends(ops, State.REJECTED)
+        ),
+    )
+    assert invoke("reject", CHANGE).exit_code == 0
+    assert agent.calls[0]["data"] == [{"decision": "reject", "change_id": CHANGE}]
+
+
+@pytest.mark.parametrize("command", [["approve", CHANGE, HASH[:12]], ["reject", CHANGE]])
+def test_a_change_that_no_longer_waits_is_not_sent(ops, monkeypatch, command):
+    waiting(ops, State.EXPIRED)
+    agent = use(monkeypatch, Agent())
+    result = invoke(*command)
+    assert result.exit_code == 1 and agent.calls == []
+    assert result.output == f"vca: change {CHANGE} is EXPIRED, not waiting for an answer\n"
+
+
+@pytest.mark.parametrize(
+    ("change_id", "message"),
+    [(CHANGE, f"no record for change {CHANGE}"), ("../../etc", "change id must be a UUIDv7")],
+)
+def test_approve_and_show_refuse_a_change_with_no_record_or_a_bad_id(
+    ops, monkeypatch, change_id, message
+):
+    agent = use(monkeypatch, Agent())
+    for command in (["approve", change_id, HASH[:12]], ["show", change_id]):
+        result = invoke(*command)
+        assert result.exit_code == 1 and message in result.output
+    assert agent.calls == []
+
+
+def test_vca_show_prints_the_state_hash_and_summary_and_json_prints_the_record(ops):
+    waiting(ops)
+    result = invoke("show", CHANGE)
+    assert result.exit_code == 0
+    for line in (
+        f"change     {CHANGE}",
+        "state      AWAITING_APPROVAL",
+        f"plan hash  {HASH}",
+        "summary    Creates segment web on leaf1 and leaf2.",
+        f"request    {REQUEST}",
+    ):
+        assert line in result.output.splitlines()
+    shown = json.loads(invoke("show", CHANGE, "--json").output)
+    assert shown == records.load(ops, CHANGE).model_dump(mode="json")
+
+
+def test_vca_list_prints_one_line_per_change_oldest_first(ops):
+    assert invoke("list").output == "no changes yet\n"
+    waiting(ops)
+    (line,) = invoke("list").output.splitlines()
+    assert line.startswith(f"{CHANGE}  AWAITING_APPROVAL ") and line.endswith(REQUEST[:60])
+
+
+def test_vca_status_asks_the_agent_and_shows_open_changes_and_services(ops, monkeypatch):
+    found = {
+        "changes": [
+            {
+                "change_id": CHANGE,
+                "state": "AWAITING_APPROVAL",
+                "request": REQUEST,
+                "updated": "2026-12-19T10:00:00Z",
+            },
+            {
+                "change_id": "01a29095-8caf-72c0-8f67-0447bb1fac42",
+                "state": "CONFIRMED",
+                "request": "old",
+                "updated": "x",
+            },
+        ],
+        "services": ["app", "web"],
+    }
+    agent = use(monkeypatch, Agent(reply=task(TaskState.TASK_STATE_COMPLETED, artifact=found)))
+    result = invoke("status")
+    assert result.exit_code == 0
+    assert result.output.splitlines() == [
+        f"{CHANGE}  AWAITING_APPROVAL  {REQUEST}",
+        "services: app, web",
+    ]
+    assert agent.calls[0]["data"] == [{"kind": "status"}]
+
+
+def test_vca_status_with_nothing_open_says_so(ops, monkeypatch):
+    use(
+        monkeypatch,
+        Agent(reply=task(TaskState.TASK_STATE_COMPLETED, artifact={"changes": [], "services": []})),
+    )
+    assert invoke("status").output.splitlines() == ["no change in progress", "services: none"]
+
+
+def test_vca_drift_asks_the_verifier_and_exits_1_on_a_refusal_or_drift(ops, monkeypatch):
+    agent = use(
+        monkeypatch,
+        Agent(lines=["drift is not served yet"], reply=task(TaskState.TASK_STATE_REJECTED, "no")),
+    )
+    result = invoke("drift")
+    assert result.exit_code == 1 and "drift is not served yet" in result.output
+    assert agent.calls[0]["url"] == "http://127.0.0.1:8302/"
+    assert agent.calls[0]["data"] == [{"kind": "drift"}]
+    verdict = {
+        "verdict": "FAIL",
+        "checks": [
+            {
+                "id": "D1",
+                "status": "fail",
+                "summary": "leaf2 /interface[name=ethernet-1/1]/description",
+            }
+        ],
+    }
+    use(monkeypatch, Agent(reply=task(TaskState.TASK_STATE_COMPLETED, artifact=verdict)))
+    result = invoke("drift")
+    assert result.exit_code == 1
+    assert result.output == "D1  FAIL  leaf2 /interface[name=ethernet-1/1]/description\n"

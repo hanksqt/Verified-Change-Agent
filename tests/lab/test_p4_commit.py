@@ -148,7 +148,7 @@ from vca.cli import vca_dev
 from vca.device import tx
 repo, run, change_id = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
 ops = json.loads(sys.argv[4])
-rec = run / "changes" / change_id / "record.json"
+rec = run / "changes" / change_id / "apply.json"
 rec.parent.mkdir(parents=True)
 rec.write_text(json.dumps({"change_id": change_id, "state": "APPLYING"}))
 connect = lambda n: tx.GnmiDevice(vca_dev.gnmi_client(repo, n, "vca-rw"))
@@ -181,7 +181,7 @@ def test_5_after_kill_9_the_devices_roll_back_and_reconcile_says_so(baseline):
     record("check5_revert_seconds_after_kill", round(time.monotonic() - applied, 1))
 
     assert tx.reconcile(baseline, connect) == {change_id: "ROLLED_BACK_BY_DEVICE"}
-    saved = json.loads((baseline / "changes" / change_id / "record.json").read_text())
+    saved = json.loads((baseline / "changes" / change_id / "apply.json").read_text())
     assert saved["state"] == "ROLLED_BACK_BY_DEVICE"
     assert not (baseline / "locks" / "fabric.lock").exists()
 

@@ -17,6 +17,7 @@ from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from vca.agents import NoBrowsers
 from vca.agents.verifier.executor import VerifierExecutor
 
 PORT = 8302
@@ -60,7 +61,10 @@ def app(executor: VerifierExecutor | None = None, url: str = URL) -> Starlette:
     )
     return Starlette(
         routes=create_agent_card_routes(served) + create_jsonrpc_routes(handler, rpc_url="/"),
-        middleware=[Middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])],
+        middleware=[
+            Middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"]),
+            Middleware(NoBrowsers),
+        ],
     )
 
 

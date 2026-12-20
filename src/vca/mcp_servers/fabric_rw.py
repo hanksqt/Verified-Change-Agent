@@ -2,7 +2,8 @@
 
 Every write is a gNMI commit-confirmed Set through tx.py, and `apply_change` needs the approval
 token for the plan's hash (Section 3.12 rule 6). The write-side state of each change is kept in
-run/changes/<change_id>/record.json, where `tx.reconcile` reads it at startup.
+run/changes/<change_id>/apply.json, where `tx.reconcile` reads it at startup; record.json
+next to it is the change agent's.
 """
 
 import json
@@ -101,11 +102,19 @@ def _p2(changeset) -> tuple[Check, dict[str, str]]:
 @server.tool(**_tool("plan_change"))
 def plan_change(
     intent: Annotated[dict, Field(description="The intent, per schemas/intent.schema.json.")],
+    change_id: Annotated[
+        str | None,
+        Field(description="A new UUIDv7 for this change; one is made when it is left out."),
+    ] = None,
 ) -> PlanResult:
     """Render an intent, run P1 and P2, diff it on each device and store the plan under run/."""
     base = root()
+    if change_id is None:
+        change_id = str(uuid.uuid7())
+    elif (fabric_common.change_dir(base, change_id) / "plan.json").exists():
+        # a stored plan may already be approved; it is never replaced, only planned anew
+        raise ToolError(f"change {change_id} already has a plan")
     current = sot.load(base)
-    change_id = str(uuid.uuid7())
     with device_errors("P1"):
         p1_result = check_p1(intent, current, _reader(), base / "run" / "locks" / "fabric.lock")
     p1 = Check(status=p1_result.status, summary=p1_result.summary,
@@ -140,7 +149,7 @@ class ChangeRecord(BaseModel):
 
 
 def _path(change_id: str):
-    return fabric_common.change_dir(root(), change_id) / "record.json"
+    return fabric_common.change_dir(root(), change_id) / "apply.json"
 
 
 def _read(change_id: str) -> dict:

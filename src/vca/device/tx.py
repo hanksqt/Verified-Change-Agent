@@ -363,7 +363,7 @@ def reconcile(run_dir: Path, connect: Connect) -> dict[str, str]:
     if lock.holder() is not None:
         return {}
     settled = {}
-    for record_path in sorted((run_dir / "changes").glob("*/record.json")):
+    for record_path in sorted((run_dir / "changes").glob("*/apply.json")):
         record = json.loads(record_path.read_text())
         change_id = record_path.parent.name
         if record.get("state") not in IN_FLIGHT:

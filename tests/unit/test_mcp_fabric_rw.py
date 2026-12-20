@@ -2,6 +2,7 @@ import asyncio
 import json
 import re
 import shutil
+import uuid
 from pathlib import Path
 
 import pytest
@@ -143,13 +144,46 @@ def test_a_plan_that_fails_p1_cannot_be_applied_even_with_its_token(lab):
     assert "did not pass P1 and P2" in reason and lab.log == []
 
 
+def test_plan_change_takes_the_change_id_the_caller_minted(lab, tmp_path):
+    change_id = str(uuid.uuid7())
+    plan = ok("plan_change", intent=intent("web-create"), change_id=change_id)
+    assert plan["change_id"] == change_id
+    assert (tmp_path / "run/changes" / change_id / "plan.json").exists()
+
+
+@pytest.mark.parametrize("change_id", ["not-a-uuid", str(uuid.uuid4())])
+def test_plan_change_refuses_a_change_id_that_is_not_a_uuid7(lab, change_id):
+    assert "UUIDv7" in refused("plan_change", intent=intent("web-create"), change_id=change_id)
+
+
+def test_plan_change_never_replaces_a_stored_plan(lab, tmp_path):
+    plan, _ = planned()
+    path = tmp_path / "run/changes" / plan["change_id"] / "plan.json"
+    before = path.read_text()
+    reason = refused("plan_change", intent=intent("app-create"), change_id=plan["change_id"])
+    assert f"change {plan['change_id']} already has a plan" in reason
+    assert path.read_text() == before
+
+
 @pytest.mark.parametrize("token", ["", "0" * 64, "not hex"])
 def test_a_wrong_or_missing_approval_token_is_refused_before_any_device(lab, tmp_path, token):
     plan, _ = planned()
     reason = refused("apply_change", change_id=plan["change_id"], approval_token=token)
     assert "approval token does not match this plan" in reason
     assert lab.log == []
-    assert not (tmp_path / "run/changes" / plan["change_id"] / "record.json").exists()
+    assert not (tmp_path / "run/changes" / plan["change_id"] / "apply.json").exists()
+
+
+def test_the_change_agents_record_is_left_alone(lab, tmp_path):
+    plan, token = planned()
+    folder = tmp_path / "run/changes" / plan["change_id"]
+    (folder / "record.json").write_text('{"state": "APPROVED"}')
+    assert (
+        ok("apply_change", change_id=plan["change_id"], approval_token=token)["state"]
+        == "VERIFYING"
+    )
+    assert (folder / "record.json").read_text() == '{"state": "APPROVED"}'
+    assert json.loads((folder / "apply.json").read_text())["state"] == "VERIFYING"
 
 
 def test_a_token_for_another_plan_is_refused(lab):
@@ -201,7 +235,7 @@ def test_extend_works_once_and_at_most_300_seconds(lab):
 def test_a_change_the_devices_rolled_back_is_returned_unchanged(lab, tmp_path):
     plan, token = planned()
     ok("apply_change", change_id=plan["change_id"], approval_token=token)
-    path = tmp_path / "run/changes" / plan["change_id"] / "record.json"
+    path = tmp_path / "run/changes" / plan["change_id"] / "apply.json"
     record = json.loads(path.read_text()) | {"state": "ROLLED_BACK_BY_DEVICE"}
     path.write_text(json.dumps(record))
     fabric_rw.TRANSACTIONS.clear()  # as after a restart and reconcile

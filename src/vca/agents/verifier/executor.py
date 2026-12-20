@@ -19,6 +19,7 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
 
 from vca import sot
+from vca.agents import mcp_client
 from vca.agents.verifier import checks, fabric
 
 log = logging.getLogger(__name__)
@@ -76,7 +77,7 @@ class VerifierExecutor(AgentExecutor):
             except checks.RequestError as e:
                 await say(updater.reject, str(e))
                 return
-            except (fabric.McpError, sot.SotError) as e:
+            except (mcp_client.McpError, sot.SotError) as e:
                 await say(updater.failed, str(e)[:300])
                 return
             except Exception:  # details stay in the log; the caller gets no internals
@@ -93,12 +94,13 @@ class VerifierExecutor(AgentExecutor):
     async def run(self, req, headers: dict[str, str]) -> checks.Verdict:
         current = sot.load(self.root)
         servers = ["fabric-ro"] if req.kind == "precheck" else ["fabric-ro", "probe"]
-        async with fabric.Fabric(fabric.clients(self.root, servers, headers, self.urls)) as fab:
+        clients = mcp_client.clients(self.root, fabric.CLIENT_ID, servers, headers, self.urls)
+        async with mcp_client.Fabric(clients) as fab:
             reader = fabric.McpReader(fab.call)
             if req.kind == "precheck":
                 profiles = current.fabric["profiles"]
                 if self.profile not in profiles:
-                    raise fabric.McpError(f"no profile named {self.profile}")
+                    raise mcp_client.McpError(f"no profile named {self.profile}")
                 nodes = list(sot.switch_roles(current.fabric, profiles[self.profile]))
                 return await asyncio.to_thread(
                     checks.precheck, req, self.root, current, reader, nodes

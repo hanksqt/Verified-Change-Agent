@@ -256,28 +256,6 @@ def ping(root: Path, host: str, target: str, attempts: int = 1) -> bool:
     return False
 
 
-def _record_service(root: Path, wanted) -> None:
-    """Keep sot/services/ in step with what was confirmed on the devices."""
-    current = sot.load(root)
-    if wanted.type in ("l2_segment", "l3_tenant"):
-        if wanted.action == "create":
-            sot.save_service(root, wanted)
-        else:
-            sot.remove_service(root, wanted.name)
-    elif wanted.type in ("port_attach", "port_detach"):
-        seg = current.services[wanted.segment]
-        member = {"device": wanted.device, "port": wanted.port}
-        members = [m.model_dump() for m in seg.members]
-        members = (
-            members + [member]
-            if wanted.type == "port_attach"
-            else [m for m in members if m != member]
-        )
-        updated = intent.parse_intent(seg.model_dump(mode="json") | {"members": members})
-        placement = current.placement.get(seg.name, []) + [wanted.device]
-        sot.save_service(root, updated, placement=placement)
-
-
 def apply_raw(
     root: Path,
     wanted,
@@ -310,7 +288,7 @@ def apply_raw(
         transaction.cancel_all()
         return "ROLLED_BACK"
     transaction.confirm_all()
-    _record_service(root, wanted)
+    sot.record_change(root, wanted)
     return "CONFIRMED"
 
 

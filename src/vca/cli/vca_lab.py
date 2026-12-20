@@ -36,7 +36,7 @@ KEEP = ("default", "mgmt")  # hard rule 6: never touch mgmt
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 services_app = typer.Typer(
-    no_args_is_help=True, help="The MCP servers and the verifier, in the background."
+    no_args_is_help=True, help="The MCP servers and the two agents, in the background."
 )
 app.add_typer(services_app, name="services")
 
@@ -58,6 +58,7 @@ def _generators(baseline: dict) -> dict[str, Callable[[], str]]:
     }
     gens["approval_key"] = lambda: secrets.token_hex(32)
     gens["mcp_tokens.json"] = _mcp_tokens
+    gens["anthropic_api_key"] = str  # empty: the operator pastes a key to use --brain claude
     return gens
 
 
@@ -223,12 +224,14 @@ def reset(root: Path, connect: tx.Connect | None = None, profile: str = "full") 
     return counts
 
 
-# Name -> (module, port), started in this order: the verifier needs fabric-ro and probe.
+# Name -> (module, port), started in this order: the verifier needs fabric-ro and probe, and the
+# change agent needs fabric-rw, fabric-ro and the verifier.
 SERVICES = {
     "fabric-rw": ("vca.mcp_servers.fabric_rw", SERVERS["fabric-rw"][0]),
     "fabric-ro": ("vca.mcp_servers.fabric_ro", SERVERS["fabric-ro"][0]),
     "probe": ("vca.mcp_servers.probe", SERVERS["probe"][0]),
     "verifier": ("vca.agents.verifier.app", 8302),  # Section 3.13
+    "change-agent": ("vca.agents.change.app", 8301),
 }
 
 
@@ -353,7 +356,11 @@ def reset_cmd(profile: str = typer.Option("full", help="Containerlab profile tha
 
 @services_app.command("up")
 def services_up_cmd() -> None:
-    """Start fabric-rw, fabric-ro, probe and the verifier on 127.0.0.1 (logs in run/logs/)."""
+    """Start fabric-rw, fabric-ro, probe, the verifier and the change agent on 127.0.0.1.
+
+    Logs go to run/logs/. VCA_APPROVAL_TIMEOUT in the environment sets the change agent's
+    approval timeout (default 300 s).
+    """
 
     def action() -> None:
         started = services_up(Path.cwd())
