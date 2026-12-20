@@ -125,3 +125,14 @@ def test_p3_is_skipped_when_there_are_no_device_diffs(recorded, tmp_path):
     results = precheck.run_pre(DB, ALL3, None, recorded("services"), tmp_path, NODES)
     p3 = results[1]
     assert (p3.id, p3.status, p3.summary) == ("P3", "skip", "no device diffs to check")
+
+
+def test_p4_expects_the_sessions_of_a_drained_spine_down(recorded):
+    reader = recorded("drained")
+    nodes = ["spine1", "leaf1"]
+    assert precheck.check_p4(reader, BASE, nodes).status == "fail"
+    while_drained = dataclasses.replace(BASE, drained=frozenset({"spine1"}))
+    assert precheck.check_p4(reader, while_drained, nodes).status == "pass"
+    up = precheck.check_p4(recorded("services"), while_drained, nodes)
+    assert up.status == "fail"
+    assert "leaf1 10.0.1.1 (spine1) is established but should be down" in up.evidence["problems"]

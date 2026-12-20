@@ -1,0 +1,14 @@
+# The renderer gives a VNI out of range; the device's own validation refuses it in P2.
+id: S13
+title: Device rejects the config
+request: create segment test vlan 300 on leaf3 ethernet-1/1
+env: {VCA_FAULT: bad_vni}
+approval: none
+action: none
+requires: []
+expect:
+  final_state: REJECTED
+  checks: {P1: pass, P2: fail}
+  reasons: {P2: [device_validation]}
+  device_writes: false
+  baseline_after: false

@@ -28,6 +28,7 @@ CATALOG = (
     ToolSpec("fabric-ro", "snapshot", "Take a fabric snapshot", False, False, False),
     ToolSpec("fabric-ro", "diff_changeset", "Diff a plan against running", True, False, True),
     ToolSpec("fabric-ro", "pending_commits", "Show pending commits", True, False, True),
+    ToolSpec("fabric-ro", "find_drift", "Find drift from the SoT", True, False, True),
     ToolSpec("fabric-rw", "plan_change", "Plan a change", False, False, False),
     ToolSpec("fabric-rw", "apply_change", "Apply a change", False, True, False),
     ToolSpec("fabric-rw", "confirm_change", "Confirm a change", False, True, True),

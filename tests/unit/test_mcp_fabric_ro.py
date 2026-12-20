@@ -162,3 +162,54 @@ def test_snapshot_writes_a_file_under_run_and_returns_its_id(lab):
 def test_an_unreachable_switch_is_a_tool_error_with_the_reason(lab, monkeypatch, recorded):
     monkeypatch.setattr(fabric_ro, "_reader", lambda: recorded("services", down={"leaf2"}))
     assert "connection refused" in refused("bgp_summary", device="leaf2")
+
+
+DRIFT = REPO / "tests" / "fixtures" / "srl-26.7.2" / "drift"
+SWITCHES = ["spine1", "spine2", "leaf1", "leaf2", "leaf3"]
+
+
+def drift_reads(recorded, edit=None, down=()):
+    """The drift reads recorded with web, app and tenant-a applied; `edit` changes them first."""
+    configs = {}
+    for node in SWITCHES:
+        reads = json.loads((DRIFT / "services" / f"{node}.json").read_text())
+        if edit:
+            edit(node, reads)
+        configs |= {(node, path): updates for path, updates in reads.items()}
+    return recorded("services", configs=configs, down=down)
+
+
+@pytest.fixture
+def drift_lab(tmp_path, monkeypatch, recorded):
+    shutil.copytree(REPO / "sot", tmp_path / "sot")
+    for path in (DRIFT / "sot-services").glob("*.yaml"):
+        shutil.copy(path, tmp_path / "sot" / "services" / path.name)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(fabric_ro, "_reader", lambda: drift_reads(recorded))
+    return tmp_path
+
+
+def test_find_drift_finds_nothing_on_a_fabric_built_from_the_sot(drift_lab):
+    assert ok("find_drift") == {"devices": SWITCHES, "findings": [], "in_sync": True}
+    assert ok("find_drift", profile="mini")["devices"] == ["spine1", "leaf1", "leaf2"]
+
+
+def test_find_drift_names_the_switch_and_the_leaf_set_by_hand(drift_lab, monkeypatch, recorded):
+    def describe(node, reads):
+        if node == "leaf2":
+            reads["/interface[name=ethernet-1/1]"][0][1]["description"] = "set by hand"
+
+    monkeypatch.setattr(fabric_ro, "_reader", lambda: drift_reads(recorded, describe))
+    assert ok("find_drift") == {
+        "devices": SWITCHES, "in_sync": False,
+        "findings": [{"device": "leaf2", "path": "/interface[name=ethernet-1/1]/description",
+                      "change": "added", "expected": None, "running": "set by hand"}],
+    }  # fmt: skip
+
+
+def test_find_drift_refuses_an_unknown_profile_and_names_a_switch_that_is_down(
+    drift_lab, monkeypatch, recorded
+):
+    assert "no profile named big" in refused("find_drift", profile="big")
+    monkeypatch.setattr(fabric_ro, "_reader", lambda: drift_reads(recorded, down={"leaf3"}))
+    assert "connection refused" in refused("find_drift")

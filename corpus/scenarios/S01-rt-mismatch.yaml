@@ -1,0 +1,14 @@
+# The renderer gives leaf2 a different route target. Every device accepts it; only C3 and C4 see it.
+id: S01
+title: Valid but wrong (RT mismatch)
+request: create segment web vlan 100 on leaf1 ethernet-1/1 and leaf2 ethernet-1/1
+env: {VCA_FAULT: rt_mismatch}
+approval: approve
+action: none
+requires: []
+expect:
+  final_state: ROLLED_BACK
+  checks: {P1: pass, P2: pass, P3: pass, P4: pass, P5: pass, C3: fail, C4: fail}
+  reasons: {}
+  device_writes: true
+  baseline_after: true

@@ -132,7 +132,9 @@ def _l2_segment(intent: L2Segment, sot: Sot, fault: str | None) -> list[dict]:
     asn = sot.fabric["overlay"]["asn"]
     vni = BAD_VNI if fault == "bad_vni" else intent.vni
     ops = []
-    for device, ports in _ports(intent).items():
+    # A new name has no placement, so this is its members; drift re-renders a live segment as a
+    # create and needs the leaves a detach left holding it (S08).
+    for device, ports in _hosting(sot, intent).items():
         _need_role(sot, device, "leaf")
         rt_vni = (
             vni + RT_MISMATCH_OFFSET

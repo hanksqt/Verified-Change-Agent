@@ -279,6 +279,7 @@ def test_a_plan_a_device_rejects_cannot_be_applied_even_with_its_token(lab, monk
     plan, token = planned()
     assert plan["p1"]["status"] == "pass" and plan["p2"]["status"] == "fail"
     assert plan["p2"]["summary"] == "leaf2: clab-vca-leaf2 validate: invalid vni"
+    assert plan["p2"]["reasons"] == ["device_validation"]  # Appendix A, S13
     reason = refused("apply_change", change_id=plan["change_id"], approval_token=token)
     assert "did not pass P1 and P2" in reason and lab.log == []
 

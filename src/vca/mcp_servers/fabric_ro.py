@@ -3,16 +3,17 @@
 Every tool is registered here at module top level, with its title and hints from the catalog.
 """
 
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
 from vca import sot
-from vca.checks import health
+from vca.checks import drift, health
 from vca.checks import snapshot as snapshots
 from vca.checks.core import GnmiReader
 from vca.checks.postcheck import op_differences
+from vca.device.values import entries
 from vca.intent import mac_vrf
 from vca.mcp_servers import catalog, fabric_common
 from vca.mcp_servers.fabric_common import device_errors, root
@@ -271,6 +272,44 @@ def pending_commits(device: Device) -> Pending:
             if e.value.get("status") not in ("complete", "failed")
         ],
     )  # fmt: skip
+
+
+class DriftFinding(BaseModel):
+    device: str
+    path: str
+    change: Literal["added", "removed", "changed"]
+    expected: Any = None
+    running: Any = None
+
+
+class Drift(BaseModel):
+    devices: list[str]
+    findings: list[DriftFinding]
+    in_sync: bool
+
+
+@server.tool(**_tool("find_drift"))
+def find_drift(
+    profile: Annotated[str, Field(description="The Containerlab profile that is up.")] = "full",
+) -> Drift:
+    """Config on each switch that the source of truth does not explain: added, changed, missing."""
+    current = sot.load(root())
+    profiles = current.fabric["profiles"]
+    if profile not in profiles:
+        raise ToolError(f"no profile named {profile[:40]}")
+    nodes = list(sot.switch_roles(current.fabric, profiles[profile]))
+    reader, found = _reader(), []
+    for node in nodes:
+        with device_errors(f"read {node}"):
+            names = reader.config(node, [drift.NI_TYPES])
+            instances = [e.keys["name"] for e in entries(names[drift.NI_TYPES], drift.NI_TYPES)]
+            reads = names | reader.config(node, drift.reads(current.fabric, node, instances))
+        found += drift.compare(node, drift.expected(current, node), drift.running(reads))
+    return Drift(
+        devices=nodes,
+        findings=[DriftFinding(**vars(f)) for f in found],
+        in_sync=not found,
+    )
 
 
 def main() -> None:

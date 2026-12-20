@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Phase 10: Failure scenarios, drain, drift and the corpus on the lab
+- The 16 Appendix A scenarios as `corpus/scenarios/S01..S16-*.yaml`.
+- `vca-corpus run --backend lab` runs them in order through the change agent and writes one result per
+  scenario, `metrics.json` (drain loss, timings) and a final snapshot to `run/corpus/<UTC time>/`. It resets
+  the fabric before and after, even when a scenario fails.
+- `vca-corpus score [--require-all]` prints PASS or FAIL per scenario with what differed.
+- Drift: fabric-ro `find_drift` compares every switch with the source of truth leaf by leaf, and
+  `vca drift` reports the switch and path of anything added, changed or removed by hand.
+- A confirmed drain is kept in `sot/drained.yaml` until the undrain, so P4 and the post-checks of later
+  changes expect that spine's sessions down. Before, no change could follow a drain, the undrain included.
+- P2's reason is now `device_validation`, as Appendix A names it.
+- `make check-p10` and `make corpus`.
+
 ### Phase 9: Change agent, approvals, operator CLI and brains
 - VCA Change Agent on 127.0.0.1:8301 (A2A, streaming) runs the 3.11 state machine: brain, `plan_change`,
   the verifier's pre-check, then a wait for an approval that quotes the plan hash before apply, post-check

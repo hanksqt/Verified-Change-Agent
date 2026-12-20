@@ -26,7 +26,8 @@ def wire(server):
 def test_the_catalog_is_the_section_3_12_table():
     assert {s: [t.name for t in catalog.tools_of(s)] for s in MODULES} == {
         "fabric-ro": ["list_devices", "list_services", "get_state", "bgp_summary",
-                      "evpn_service_status", "snapshot", "diff_changeset", "pending_commits"],
+                      "evpn_service_status", "snapshot", "diff_changeset", "pending_commits",
+                      "find_drift"],
         "fabric-rw": ["plan_change", "apply_change", "confirm_change", "cancel_change",
                       "extend_change"],
         "probe": ["ping", "continuous_ping", "ping_result"],

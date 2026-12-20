@@ -175,6 +175,16 @@ def test_a_drain_expects_the_spine_sessions_down(recorded):
     assert "leaf1 10.0.1.1 (spine1) is opensent, not established" in web.evidence["problems"]
 
 
+def test_while_a_spine_is_drained_every_change_expects_its_sessions_down(recorded):
+    while_drained = dataclasses.replace(BASE, drained=frozenset({"spine1"}))
+    web = run(load("web-create"), while_drained, recorded("drained"), nodes=["spine1", "leaf1"])
+    assert web["C2"].status == "pass"
+    undrain = load("spine1-undrain")
+    up = run(undrain, while_drained, recorded("services"), nodes=["spine1", "leaf1"],
+             changeset=services.render(undrain, while_drained))  # fmt: skip
+    assert up["C2"].status == "pass"
+
+
 def _with_commit(reader, node, **fields):
     entries = reader.read(node, "commits")
     return entries + [Entry({"id": "36"}, {"username": "admin", "status": "complete"} | fields)]

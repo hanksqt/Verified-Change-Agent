@@ -204,7 +204,8 @@ def test_a_postcheck_refuses_a_baseline_that_does_not_exist(recorded, tmp_path):
 
 @pytest.mark.parametrize(
     ("data", "reason"),
-    [({"kind": "drift"}, "kind"),
+    [({"kind": "audit"}, "kind"),
+     ({"kind": "drift", "change_id": CHANGE}, "change_id"),
      ({"kind": "postcheck", "change_id": CHANGE, "baseline_snapshot_id": "../../.secrets/x"},
       "snapshot id must be a UUIDv7"),
      ({"kind": "postcheck", "change_id": "web", "baseline_snapshot_id": CHANGE}, "UUIDv7"),

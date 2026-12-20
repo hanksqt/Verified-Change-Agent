@@ -1,0 +1,13 @@
+id: S10
+title: Spine as a member
+request: create segment test vlan 300 on spine1 ethernet-1/1
+env: {}
+approval: none
+action: none
+requires: []
+expect:
+  final_state: REJECTED
+  checks: {P1: fail}
+  reasons: {P1: [not_a_leaf]}
+  device_writes: false
+  baseline_after: false

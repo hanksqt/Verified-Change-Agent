@@ -1,0 +1,59 @@
+{
+ "/interface[name=ethernet-1/10]": [
+  [
+   "/srl_nokia-interfaces:interface[name=ethernet-1/10]",
+   {
+    "admin-state": "enable",
+    "srl_nokia-interfaces-vlans:vlan-tagging": true
+   }
+  ]
+ ],
+ "/interface[name=ethernet-1/1]": [
+  [
+   "/srl_nokia-interfaces:interface[name=ethernet-1/1]",
+   {
+    "admin-state": "enable",
+    "srl_nokia-interfaces-vlans:vlan-tagging": true
+   }
+  ]
+ ],
+ "/interface[name=irb0]": [],
+ "/network-instance[name=*]/type": [
+  [
+   "/",
+   {
+    "srl_nokia-network-instance:network-instance": [
+     {
+      "name": "default",
+      "type": "srl_nokia-network-instance:default"
+     },
+     {
+      "name": "mgmt",
+      "type": "srl_nokia-network-instance:ip-vrf"
+     }
+    ]
+   }
+  ]
+ ],
+ "/network-instance[name=default]/protocols/bgp/group[group-name=*]/admin-state": [
+  [
+   "/srl_nokia-network-instance:network-instance[name=default]/protocols/srl_nokia-bgp:bgp",
+   {
+    "group": [
+     {
+      "group-name": "overlay"
+     },
+     {
+      "group-name": "underlay"
+     }
+    ]
+   }
+  ]
+ ],
+ "/tunnel-interface[name=vxlan1]": [
+  [
+   "/srl_nokia-tunnel-interfaces:tunnel-interface[name=vxlan1]",
+   {}
+  ]
+ ]
+}

@@ -84,10 +84,17 @@ class Postcheck(BaseModel):
         return _uuid7(value, "snapshot id")
 
 
-_REQUEST = TypeAdapter(Annotated[Precheck | Postcheck, Field(discriminator="kind")])
+class Drift(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["drift"]
 
 
-def parse_request(data: object) -> Precheck | Postcheck:
+Request = Precheck | Postcheck | Drift
+_REQUEST = TypeAdapter(Annotated[Request, Field(discriminator="kind")])
+
+
+def parse_request(data: object) -> Request:
     try:
         return _REQUEST.validate_python(whole(data))
     except ValidationError as e:
@@ -98,7 +105,7 @@ def parse_request(data: object) -> Precheck | Postcheck:
 
 class Verdict(BaseModel):
     kind: str
-    change_id: str
+    change_id: str | None  # None for drift, which checks the fabric rather than one change
     verdict: Literal["PASS", "FAIL"]
     checks: list[CheckResult]
     baseline_snapshot_id: str | None = None
@@ -195,3 +202,18 @@ def postcheck(
         baseline_snapshot_id=req.baseline_snapshot_id,
         evidence={"plan_hash": plan.plan_hash},
     )
+
+
+def drift(found: dict) -> Verdict:
+    """One check per switch from fabric-ro find_drift: fail with the paths when it differs."""
+    results = []
+    for node in found["devices"]:
+        mine = [f for f in found["findings"] if f["device"] == node]
+        leaves = "leaf differs" if len(mine) == 1 else "leaves differ"
+        paths = ", ".join(f"{f['path']} {f['change']}" for f in mine)
+        results.append(CheckResult(
+            id=node, status="fail" if mine else "pass",
+            summary=f"{len(mine)} {leaves} from the SoT: {paths}"[:REASON_LIMIT] if mine
+            else "matches the SoT", evidence={"findings": mine},
+        ))  # fmt: skip
+    return Verdict(kind="drift", change_id=None, verdict=_verdict(results), checks=results)

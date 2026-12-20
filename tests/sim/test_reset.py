@@ -62,6 +62,7 @@ def lab(tls, tmp_path):
     root = tmp_path / "repo"
     shutil.copytree(REPO / "sot", root / "sot")
     shutil.copy(REPO / "tests/fixtures/intents/web-create.yaml", root / "sot/services/web.yaml")
+    (root / "sot/drained.yaml").write_text("spines: [spine1]\n")
 
     def connect(name):
         return tx.GnmiDevice(GnmiClient(fabric.address[name], ca, "vca-rw", PASSWORD, timeout=5))
@@ -91,6 +92,7 @@ def test_reset_undoes_services_drift_and_drains_in_one_confirmed_change(lab):
     assert {g["admin-state"] for g in groups} == {"enable"}
     assert [[c["status"] for c in d.commits] for d in devices.values()] == [["complete"]] * 3
     assert sorted(p.name for p in (root / "sot/services").iterdir()) == [".gitkeep"]
+    assert not (root / "sot/drained.yaml").exists()
 
 
 def test_a_second_reset_finds_the_baseline_and_writes_nothing(lab):

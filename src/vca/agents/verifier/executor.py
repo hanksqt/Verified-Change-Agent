@@ -34,7 +34,7 @@ def summary(verdict: checks.Verdict) -> str:
     return f"FAIL: {failed[0].id} {failed[0].summary}"[:300]
 
 
-def request_of(context: RequestContext) -> checks.Precheck | checks.Postcheck:
+def request_of(context: RequestContext) -> checks.Request:
     data = get_data_parts(context.message.parts) if context.message else []
     if len(data) != 1:
         raise checks.RequestError(f"send exactly one data part, got {len(data)}")
@@ -81,7 +81,7 @@ class VerifierExecutor(AgentExecutor):
                 await say(updater.failed, str(e)[:300])
                 return
             except Exception:  # details stay in the log; the caller gets no internals
-                log.exception("verifier %s for %s failed", req.kind, req.change_id)
+                log.exception("verifier %s for %s failed", req.kind, getattr(req, "change_id", "-"))
                 await say(updater.failed, f"the verifier failed on {req.kind}; see its log")
                 return
         verdict.evidence["trace_id"] = format(span.get_span_context().trace_id, "032x")
@@ -93,9 +93,12 @@ class VerifierExecutor(AgentExecutor):
 
     async def run(self, req, headers: dict[str, str]) -> checks.Verdict:
         current = sot.load(self.root)
-        servers = ["fabric-ro"] if req.kind == "precheck" else ["fabric-ro", "probe"]
+        servers = ["fabric-ro", "probe"] if req.kind == "postcheck" else ["fabric-ro"]
         clients = mcp_client.clients(self.root, fabric.CLIENT_ID, servers, headers, self.urls)
         async with mcp_client.Fabric(clients) as fab:
+            if req.kind == "drift":
+                return checks.drift(await fab.acall("fabric-ro", "find_drift",
+                                                    {"profile": self.profile}))  # fmt: skip
             reader = fabric.McpReader(fab.call)
             if req.kind == "precheck":
                 profiles = current.fabric["profiles"]

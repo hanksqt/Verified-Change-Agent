@@ -1,0 +1,14 @@
+# C2 expects every session up and two next hops again.
+id: S07
+title: Undrain spine1
+request: undrain spine1
+env: {}
+approval: approve
+action: none
+requires: [S06]
+expect:
+  final_state: CONFIRMED
+  checks: {P1: pass, P2: pass, P3: pass, P4: pass, P5: pass, C2: pass}
+  reasons: {}
+  device_writes: true
+  baseline_after: false

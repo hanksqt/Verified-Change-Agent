@@ -1,0 +1,15 @@
+# An approval that quotes the wrong hash changes nothing; with no other answer the change
+# expires after VCA_APPROVAL_TIMEOUT (10 s in the corpus).
+id: S15
+title: Wrong hash, then silence
+request: attach leaf1 ethernet-1/2 to segment app
+env: {}
+approval: wrong_hash
+action: none
+requires: [S08]
+expect:
+  final_state: EXPIRED
+  checks: {P1: pass, P2: pass, P3: pass, P4: pass, P5: pass}
+  reasons: {}
+  device_writes: false
+  baseline_after: false

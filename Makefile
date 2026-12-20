@@ -6,7 +6,7 @@ GEN := src/vca/device/_gen
 UPSTREAM_IMPORT := import "github.com/openconfig/gnmi/proto/gnmi_ext/gnmi_ext.proto";
 LOCAL_IMPORT := import "vca/device/_gen/gnmi_ext.proto";
 
-.PHONY: sync protos lint test ci secrets startup lab-up lab-up-mini lab-down check-p0 check-p1 check-p2 check-p3 check-p4 check-p5 check-p6 check-p7 check-p8 check-p9 services-up services-down
+.PHONY: sync protos lint test ci secrets startup lab-up lab-up-mini lab-down check-p0 check-p1 check-p2 check-p3 check-p4 check-p5 check-p6 check-p7 check-p8 check-p9 check-p10 corpus services-up services-down
 
 TOPO := lab/vca.clab.yml
 MINI := lab/vca-mini.clab.yml
@@ -108,6 +108,20 @@ check-p9:
 		tests/unit/test_mcp_fabric_rw.py tests/unit/test_sot.py tests/unit/test_verifier_fabric.py
 	uv run pytest -m sim tests/sim/test_change_agent.py tests/sim/test_verifier.py tests/sim/test_tx.py
 	uv run pytest -m lab tests/lab/test_p9_flow.py
+
+corpus:
+	uv run vca-corpus run --backend lab
+	uv run vca-corpus score
+
+check-p10:
+	uv run pytest -m unit tests/unit/test_drift.py tests/unit/test_corpus_model.py \
+		tests/unit/test_corpus_scorer.py tests/unit/test_corpus_runner.py \
+		tests/unit/test_corpus_cli.py tests/unit/test_mcp_fabric_ro.py \
+		tests/unit/test_mcp_tool_metadata.py tests/unit/test_brain_claude.py
+	uv run pytest -m sim tests/sim/test_verifier.py
+	uv run vca-corpus run --backend lab
+	uv run vca-corpus score --require-all
+	uv run pytest -m lab tests/lab/test_p10_corpus.py
 
 services-up:
 	uv run vca-lab services up

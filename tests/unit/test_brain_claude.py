@@ -67,7 +67,7 @@ def test_the_model_gets_only_read_only_fabric_tools_and_submit_intent(tmp_path):
     names = {t["name"] for t in fake.requests[0]["tools"]}
     assert names == {"list_devices", "list_services", "get_state", "bgp_summary",
                      "evpn_service_status", "diff_changeset", "pending_commits",
-                     "submit_intent"}  # fmt: skip
+                     "find_drift", "submit_intent"}  # fmt: skip
     assert not {"plan_change", "apply_change", "confirm_change", "cancel_change", "extend_change",
                 "snapshot", "ping"} & names  # fmt: skip
 

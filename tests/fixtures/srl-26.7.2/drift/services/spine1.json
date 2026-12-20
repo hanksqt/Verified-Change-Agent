@@ -1,0 +1,38 @@
+{
+ "/interface[name=irb0]": [],
+ "/network-instance[name=*]/type": [
+  [
+   "/",
+   {
+    "srl_nokia-network-instance:network-instance": [
+     {
+      "name": "default",
+      "type": "srl_nokia-network-instance:default"
+     },
+     {
+      "name": "mgmt",
+      "type": "srl_nokia-network-instance:ip-vrf"
+     }
+    ]
+   }
+  ]
+ ],
+ "/network-instance[name=default]/protocols/bgp/group[group-name=*]/admin-state": [
+  [
+   "/srl_nokia-network-instance:network-instance[name=default]/protocols/srl_nokia-bgp:bgp",
+   {
+    "group": [
+     {
+      "admin-state": "enable",
+      "group-name": "overlay"
+     },
+     {
+      "admin-state": "enable",
+      "group-name": "underlay"
+     }
+    ]
+   }
+  ]
+ ],
+ "/tunnel-interface[name=vxlan1]": []
+}

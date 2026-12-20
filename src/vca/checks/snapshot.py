@@ -94,17 +94,20 @@ def with_sot(snapshot: dict, sot: Sot) -> dict:
     """Keep the SoT services in the baseline: by the time `vca verify post` runs, the change has
     rewritten sot/services, and the post-checks need the SoT from before it."""
     services = {n: s.model_dump(mode="json") for n, s in sot.services.items()}
-    return snapshot | {"sot": {"services": services, "placement": sot.placement}}
+    kept = {"services": services, "placement": sot.placement, "drained": sorted(sot.drained)}
+    return snapshot | {"sot": kept}
 
 
 def sot_before(snapshot: dict, current: Sot) -> Sot:
-    """`current` with the services and placement the snapshot kept."""
+    """`current` with the services, placement and drained spines the snapshot kept."""
     try:
         saved = snapshot["sot"]
         services = {n: parse_intent(v) for n, v in saved["services"].items()}
         placement = {n: [str(d) for d in v] for n, v in saved["placement"].items()}
+        # Snapshots taken before drains were recorded hold no list; the SoT's is the best guess.
+        drained = frozenset(str(s) for s in saved.get("drained", current.drained))
     except KeyError, TypeError, AttributeError, pydantic.ValidationError:
         raise SnapshotError(
             "the snapshot holds no SoT services; take it with vca verify pre"
         ) from None
-    return dataclasses.replace(current, services=services, placement=placement)
+    return dataclasses.replace(current, services=services, placement=placement, drained=drained)

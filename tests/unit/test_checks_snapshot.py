@@ -98,13 +98,15 @@ def test_the_sot_kept_in_a_snapshot_comes_back_as_it_was(taken, tmp_path):
     base = sot.load(REPO)
     web = intent.parse_intent(json.loads(json.dumps(WEB)))
     before = dataclasses.replace(
-        base, services={"web": web}, placement={"web": ["leaf1", "leaf2", "leaf3"]}
-    )
+        base, services={"web": web}, placement={"web": ["leaf1", "leaf2", "leaf3"]},
+        drained=frozenset({"spine1"}),
+    )  # fmt: skip
     path = snapshot.save(snapshot.with_sot(taken, before), tmp_path)
     again = snapshot.sot_before(snapshot.load(path, FABRIC), base)
     assert again.services == {"web": web} and again.placement == {
         "web": ["leaf1", "leaf2", "leaf3"]
     }
+    assert again.drained == {"spine1"}  # the undrain has rewritten sot/ by the post-check
     assert again.fabric is base.fabric
 
 

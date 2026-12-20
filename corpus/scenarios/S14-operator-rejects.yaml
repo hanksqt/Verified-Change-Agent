@@ -1,0 +1,13 @@
+id: S14
+title: Operator rejects
+request: attach leaf1 ethernet-1/2 to segment app
+env: {}
+approval: reject
+action: none
+requires: [S08]
+expect:
+  final_state: REJECTED
+  checks: {P1: pass, P2: pass, P3: pass, P4: pass, P5: pass}
+  reasons: {}
+  device_writes: false
+  baseline_after: false

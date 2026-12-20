@@ -1,0 +1,14 @@
+# C4 pings h1 to h2.
+id: S03
+title: Create web
+request: create segment web vlan 100 on leaf1 ethernet-1/1 and leaf2 ethernet-1/1
+env: {}
+approval: approve
+action: none
+requires: []
+expect:
+  final_state: CONFIRMED
+  checks: {P1: pass, P2: pass, P3: pass, P4: pass, P5: pass, C1: pass, C2: pass, C3: pass, C4: pass, C5: pass, C6: skip, C7: pass}
+  reasons: {}
+  device_writes: true
+  baseline_after: false

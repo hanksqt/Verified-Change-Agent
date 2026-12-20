@@ -1,0 +1,340 @@
+{
+ "/interface[name=ethernet-1/1]": [
+  [
+   "/srl_nokia-interfaces:interface[name=ethernet-1/1]",
+   {
+    "admin-state": "enable",
+    "srl_nokia-interfaces-vlans:vlan-tagging": true,
+    "subinterface": [
+     {
+      "admin-state": "enable",
+      "index": 100,
+      "srl_nokia-interfaces-vlans:vlan": {
+       "encap": {
+        "single-tagged": {
+         "vlan-id": 100
+        }
+       }
+      },
+      "type": "srl_nokia-interfaces:bridged"
+     }
+    ]
+   }
+  ]
+ ],
+ "/interface[name=ethernet-1/2]": [
+  [
+   "/srl_nokia-interfaces:interface[name=ethernet-1/2]",
+   {
+    "admin-state": "enable",
+    "srl_nokia-interfaces-vlans:vlan-tagging": true,
+    "subinterface": [
+     {
+      "admin-state": "enable",
+      "index": 200,
+      "srl_nokia-interfaces-vlans:vlan": {
+       "encap": {
+        "single-tagged": {
+         "vlan-id": 200
+        }
+       }
+      },
+      "type": "srl_nokia-interfaces:bridged"
+     }
+    ]
+   }
+  ]
+ ],
+ "/interface[name=irb0]": [
+  [
+   "/srl_nokia-interfaces:interface[name=irb0]",
+   {
+    "subinterface": [
+     {
+      "admin-state": "enable",
+      "anycast-gw": {},
+      "index": 100,
+      "ipv4": {
+       "address": [
+        {
+         "anycast-gw": true,
+         "ip-prefix": "10.100.0.1/24"
+        }
+       ],
+       "admin-state": "enable",
+       "srl_nokia-interfaces-nbr:arp": {
+        "host-route": {
+         "populate": [
+          {
+           "route-type": "dynamic"
+          }
+         ]
+        },
+        "learn-unsolicited": true,
+        "srl_nokia-interfaces-nbr-evpn:evpn": {
+         "advertise": [
+          {
+           "route-type": "dynamic"
+          }
+         ]
+        }
+       }
+      }
+     },
+     {
+      "admin-state": "enable",
+      "anycast-gw": {},
+      "index": 200,
+      "ipv4": {
+       "address": [
+        {
+         "anycast-gw": true,
+         "ip-prefix": "10.200.0.1/24"
+        }
+       ],
+       "admin-state": "enable",
+       "srl_nokia-interfaces-nbr:arp": {
+        "host-route": {
+         "populate": [
+          {
+           "route-type": "dynamic"
+          }
+         ]
+        },
+        "learn-unsolicited": true,
+        "srl_nokia-interfaces-nbr-evpn:evpn": {
+         "advertise": [
+          {
+           "route-type": "dynamic"
+          }
+         ]
+        }
+       }
+      }
+     }
+    ]
+   }
+  ]
+ ],
+ "/network-instance[name=*]/type": [
+  [
+   "/",
+   {
+    "srl_nokia-network-instance:network-instance": [
+     {
+      "name": "default",
+      "type": "srl_nokia-network-instance:default"
+     },
+     {
+      "name": "ipvrf-tenant-a",
+      "type": "srl_nokia-network-instance:ip-vrf"
+     },
+     {
+      "name": "mac-app",
+      "type": "srl_nokia-network-instance:mac-vrf"
+     },
+     {
+      "name": "mac-web",
+      "type": "srl_nokia-network-instance:mac-vrf"
+     },
+     {
+      "name": "mgmt",
+      "type": "srl_nokia-network-instance:ip-vrf"
+     }
+    ]
+   }
+  ]
+ ],
+ "/network-instance[name=default]/protocols/bgp/group[group-name=*]/admin-state": [
+  [
+   "/srl_nokia-network-instance:network-instance[name=default]/protocols/srl_nokia-bgp:bgp",
+   {
+    "group": [
+     {
+      "group-name": "overlay"
+     },
+     {
+      "group-name": "underlay"
+     }
+    ]
+   }
+  ]
+ ],
+ "/network-instance[name=ipvrf-tenant-a]": [
+  [
+   "/srl_nokia-network-instance:network-instance[name=ipvrf-tenant-a]",
+   {
+    "admin-state": "enable",
+    "interface": [
+     {
+      "name": "irb0.100"
+     },
+     {
+      "name": "irb0.200"
+     }
+    ],
+    "protocols": {
+     "bgp-evpn": {
+      "srl_nokia-bgp-evpn:bgp-instance": [
+       {
+        "admin-state": "enable",
+        "ecmp": 2,
+        "evi": 501,
+        "id": 1,
+        "vxlan-interface": "vxlan1.501"
+       }
+      ]
+     },
+     "srl_nokia-bgp-vpn:bgp-vpn": {
+      "bgp-instance": [
+       {
+        "id": 1,
+        "route-target": {
+         "export-rt": "target:65000:50001",
+         "import-rt": "target:65000:50001"
+        }
+       }
+      ]
+     }
+    },
+    "type": "srl_nokia-network-instance:ip-vrf",
+    "vxlan-interface": [
+     {
+      "name": "vxlan1.501"
+     }
+    ]
+   }
+  ]
+ ],
+ "/network-instance[name=mac-app]": [
+  [
+   "/srl_nokia-network-instance:network-instance[name=mac-app]",
+   {
+    "admin-state": "enable",
+    "interface": [
+     {
+      "name": "ethernet-1/2.200"
+     },
+     {
+      "name": "irb0.200"
+     }
+    ],
+    "protocols": {
+     "bgp-evpn": {
+      "srl_nokia-bgp-evpn:bgp-instance": [
+       {
+        "admin-state": "enable",
+        "ecmp": 2,
+        "evi": 200,
+        "id": 1,
+        "vxlan-interface": "vxlan1.200"
+       }
+      ]
+     },
+     "srl_nokia-bgp-vpn:bgp-vpn": {
+      "bgp-instance": [
+       {
+        "id": 1,
+        "route-target": {
+         "export-rt": "target:65000:10200",
+         "import-rt": "target:65000:10200"
+        }
+       }
+      ]
+     }
+    },
+    "type": "srl_nokia-network-instance:mac-vrf",
+    "vxlan-interface": [
+     {
+      "name": "vxlan1.200"
+     }
+    ]
+   }
+  ]
+ ],
+ "/network-instance[name=mac-web]": [
+  [
+   "/srl_nokia-network-instance:network-instance[name=mac-web]",
+   {
+    "admin-state": "enable",
+    "interface": [
+     {
+      "name": "ethernet-1/1.100"
+     },
+     {
+      "name": "irb0.100"
+     }
+    ],
+    "protocols": {
+     "bgp-evpn": {
+      "srl_nokia-bgp-evpn:bgp-instance": [
+       {
+        "admin-state": "enable",
+        "ecmp": 2,
+        "evi": 100,
+        "id": 1,
+        "vxlan-interface": "vxlan1.100"
+       }
+      ]
+     },
+     "srl_nokia-bgp-vpn:bgp-vpn": {
+      "bgp-instance": [
+       {
+        "id": 1,
+        "route-target": {
+         "export-rt": "target:65000:10100",
+         "import-rt": "target:65000:10100"
+        }
+       }
+      ]
+     }
+    },
+    "type": "srl_nokia-network-instance:mac-vrf",
+    "vxlan-interface": [
+     {
+      "name": "vxlan1.100"
+     }
+    ]
+   }
+  ]
+ ],
+ "/tunnel-interface[name=vxlan1]": [
+  [
+   "/srl_nokia-tunnel-interfaces:tunnel-interface[name=vxlan1]",
+   {
+    "vxlan-interface": [
+     {
+      "egress": {
+       "source-ip": "use-system-ipv4-address"
+      },
+      "index": 100,
+      "ingress": {
+       "vni": 10100
+      },
+      "type": "srl_nokia-interfaces:bridged"
+     },
+     {
+      "egress": {
+       "source-ip": "use-system-ipv4-address"
+      },
+      "index": 200,
+      "ingress": {
+       "vni": 10200
+      },
+      "type": "srl_nokia-interfaces:bridged"
+     },
+     {
+      "egress": {
+       "source-ip": "use-system-ipv4-address"
+      },
+      "index": 501,
+      "ingress": {
+       "vni": 50001
+      },
+      "type": "srl_nokia-interfaces:routed"
+     }
+    ]
+   }
+  ]
+ ]
+}

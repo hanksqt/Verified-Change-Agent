@@ -87,6 +87,16 @@ of them. The default brain reads only the documented sentences; `--brain claude`
 with read-only tools and needs a key in `.secrets/anthropic_api_key`. Neither brain can write. The
 change agent's own code makes the write calls, after the approval.
 
+`vca drift` asks the verifier whether any switch holds config the source of truth does not explain,
+and prints each switch with the paths that differ. The source of truth is `sot/fabric.yaml`, the
+services in `sot/services/`, and `sot/drained.yaml`, which lists a spine from its confirmed drain to
+its undrain. `vca-lab reset` empties `sot/services/` and removes `sot/drained.yaml`.
+
+`make corpus` runs the 16 scenarios of Appendix A on the lab (about 11 minutes) and scores them. Each
+scenario sends a sentence to the change agent and answers the way its file says: approve, reject, a
+wrong hash, or nothing. It then checks the final state, the checks that passed and failed, whether any
+switch got a new commit, and, for the two rollbacks, that the fabric ended where it began.
+
 ## Results
 
 Not built yet (Phase 11).

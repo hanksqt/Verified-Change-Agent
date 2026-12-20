@@ -73,7 +73,7 @@ def test_1_on_the_clean_baseline_p4_passes_and_a_snapshot_is_written():
     assert path.parent == REPO / "run" / "snapshots"
     saved = snapshot.load(path, sot.load(REPO).fabric)
     assert sorted(saved["devices"]) == ["leaf1", "leaf2", "leaf3", "spine1", "spine2"]
-    assert saved["sot"] == {"services": {}, "placement": {}}
+    assert saved["sot"] == {"services": {}, "placement": {}, "drained": []}
 
 
 def test_3_rt_mismatch_fails_c3_with_no_imet_on_leaf1_and_fails_c4():

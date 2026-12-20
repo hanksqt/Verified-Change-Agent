@@ -381,7 +381,9 @@ def run_post(
     def polled(check) -> CheckResult:
         return poll(check, budget=max(0.0, deadline - clock()), clock=clock, sleep=sleep)
 
-    drained = {wanted.spine} if expect.drained else set()
+    drained = set(sot.drained)  # spines drained before this change stay down
+    if wanted.type in ("spine_drain", "spine_undrain"):
+        drained = drained | {wanted.spine} if expect.drained else drained - {wanted.spine}
     results = [
         polled(lambda: check_c1(changeset, reader, differences)),
         polled(lambda: check_c2(reader, sot, nodes, drained)),

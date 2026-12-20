@@ -1,0 +1,15 @@
+# A person sets a description on leaf2 ethernet-1/1 by hand; vca drift must name leaf2 and the
+# path. Device writes are n/a: the edit is the person's, not the agent's.
+id: S16
+title: Drift
+request: null
+env: {}
+approval: none
+action: manual_edit
+requires: [S03]
+expect:
+  final_state: DRIFT_REPORTED
+  checks: {spine1: pass, spine2: pass, leaf1: pass, leaf2: fail, leaf3: pass}
+  reasons: {leaf2: ['/interface[name=ethernet-1/1]/description']}
+  device_writes: null
+  baseline_after: false

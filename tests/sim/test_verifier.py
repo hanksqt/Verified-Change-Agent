@@ -61,6 +61,32 @@ def get_state(device: str, path: str) -> State:
                  entries=[Entry(keys=e.keys, value=e.value) for e in found])  # fmt: skip
 
 
+class Finding(BaseModel):
+    device: str
+    path: str
+    change: str
+    expected: object = None
+    running: object = None
+
+
+class Drift(BaseModel):
+    devices: list[str]
+    findings: list[Finding]
+    in_sync: bool
+
+
+HAND = "/interface[name=ethernet-1/1]/description"
+
+
+@fake_ro.tool(name="find_drift")
+def find_drift(profile: str) -> Drift:
+    """leaf2 holds a description nobody planned; every other switch matches the SoT."""
+    TOOL_CALLS.append(("find_drift", {"profile": profile}))
+    return Drift(devices=["spine1", "spine2", "leaf1", "leaf2", "leaf3"], in_sync=False,
+                 findings=[Finding(device="leaf2", path=HAND, change="added",
+                                   running="set by hand")])  # fmt: skip
+
+
 @pytest.fixture(scope="module")
 def lab(tmp_path_factory):
     """A repo root with the SoT, the verifier's tokens and a stored plan, the fakes and the
@@ -113,7 +139,7 @@ def test_the_card_names_the_verifier_its_skills_and_jsonrpc_1_0(lab):
     assert found["supportedInterfaces"] == [
         {"url": lab["url"], "protocolBinding": "JSONRPC", "protocolVersion": "1.0"}
     ]
-    assert [s["id"] for s in found["skills"]] == ["precheck", "postcheck"]
+    assert [s["id"] for s in found["skills"]] == ["precheck", "postcheck", "drift"]
     assert verifier_app.card().supported_interfaces[0].url == "http://127.0.0.1:8302/"
 
 
@@ -144,7 +170,8 @@ def test_the_callers_trace_continues_into_every_mcp_call(lab):
 
 @pytest.mark.parametrize(
     ("data", "reason"),
-    [({"kind": "drift"}, "kind"),
+    [({"kind": "audit"}, "kind"),
+     ({"kind": "drift", "change_id": CHANGE}, "change_id"),
      (precheck(change_id="web"), "UUIDv7"),
      (precheck(plan_hash="0" * 64), "does not match the stored plan")],
 )  # fmt: skip
@@ -154,6 +181,25 @@ def test_a_request_outside_the_contract_is_rejected_before_any_tool_call(lab, da
     assert task.status.state == TaskState.TASK_STATE_REJECTED
     assert reason in get_text_parts(task.status.message.parts)[0]
     assert TOOL_CALLS == []
+
+
+def test_drift_completes_with_one_check_per_switch_and_names_the_leaf_set_by_hand(lab):
+    TOOL_CALLS.clear()
+    task = send(lab, {"kind": "drift"})
+    assert task.status.state == TaskState.TASK_STATE_COMPLETED
+    verdict = get_data_parts(task.artifacts[0].parts)[0]
+    assert verdict["kind"] == "drift" and verdict["verdict"] == "FAIL"
+    assert verdict["change_id"] is None
+    status = {c["id"]: c["status"] for c in verdict["checks"]}
+    assert status == {"spine1": "pass", "spine2": "pass", "leaf1": "pass", "leaf2": "fail",
+                      "leaf3": "pass"}  # fmt: skip
+    leaf2 = next(c for c in verdict["checks"] if c["id"] == "leaf2")
+    assert leaf2["summary"] == f"1 leaf differs from the SoT: {HAND} added"
+    assert leaf2["evidence"]["findings"] == [
+        {"device": "leaf2", "path": HAND, "change": "added", "expected": None,
+         "running": "set by hand"}]  # fmt: skip
+    assert get_text_parts(task.artifacts[0].parts)[0].startswith("FAIL: leaf2 1 leaf differs")
+    assert TOOL_CALLS == [("find_drift", {"profile": "full"})]
 
 
 def test_a_postcheck_with_probe_down_fails_and_says_which_server(lab):

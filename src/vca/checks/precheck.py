@@ -34,7 +34,7 @@ def check_p4(reader: Reader, sot: Sot, nodes: list[str]) -> CheckResult:
     """Never change a sick fabric: every session up and every existing segment's IMET complete."""
 
     def run() -> CheckResult:
-        problems, states = health.session_problems(reader, sot.fabric, nodes)
+        problems, states = health.session_problems(reader, sot.fabric, nodes, sot.drained)
         imet = {}
         for name, seg in sorted(sot.services.items()):
             if seg.type == "l2_segment":

@@ -18,7 +18,7 @@ from a2a.client import ClientConfig, create_client
 from a2a.types import GetTaskRequest, TaskState
 from typer.testing import CliRunner
 
-from vca import sot
+from vca import intent, sot
 from vca.agents.change import records
 from vca.agents.change.statemachine import State
 from vca.cli import vca, vca_dev, vca_lab
@@ -150,7 +150,8 @@ def test_5_the_claude_brain_reads_the_sentence_as_the_same_intent():
     lines = len(usage.read_text().splitlines()) if usage.is_file() else 0
     code, output = run("change", CLAUDE_WEB, "--brain", "claude")
     found = [r for r in records.all_records(REPO) if r.request == CLAUDE_WEB][-1]
-    assert found.intent == FOUND["web"], output  # web exists now, so P1 may reject it after
+    # Parsed, because the model fills a vni left out; web exists now, so P1 may reject it after.
+    assert intent.parse_intent(found.intent) == intent.parse_intent(FOUND["web"]), output
     assert len(usage.read_text().splitlines()) > lines
     if found.state == State.AWAITING_APPROVAL:
         assert run("reject", found.change_id)[0] == 0

@@ -1,0 +1,13 @@
+action: create
+members:
+- device: leaf1
+  port: ethernet-1/1
+- device: leaf2
+  port: ethernet-1/1
+name: web
+placement:
+- leaf1
+- leaf2
+type: l2_segment
+vlan: 100
+vni: 10100

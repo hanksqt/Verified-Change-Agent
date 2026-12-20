@@ -1,0 +1,10 @@
+action: create
+gateways:
+  app: 10.200.0.1/24
+  web: 10.100.0.1/24
+l3_vni: 50001
+name: tenant-a
+segments:
+- web
+- app
+type: l3_tenant

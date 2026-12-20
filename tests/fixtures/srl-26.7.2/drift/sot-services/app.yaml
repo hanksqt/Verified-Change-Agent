@@ -1,0 +1,13 @@
+action: create
+members:
+- device: leaf3
+  port: ethernet-1/1
+- device: leaf1
+  port: ethernet-1/2
+name: app
+placement:
+- leaf1
+- leaf3
+type: l2_segment
+vlan: 200
+vni: 10200

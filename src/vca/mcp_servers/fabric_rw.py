@@ -95,7 +95,7 @@ def _p2(changeset) -> tuple[Check, dict[str, str]]:
         except (JsonRpcError, OSError) as e:
             errors.append(f"{device}: {e}"[: fabric_common.REASON_LIMIT])
     if errors:
-        return Check(status="fail", summary=errors[0], reasons=["device_rejected"]), diffs
+        return Check(status="fail", summary=errors[0], reasons=["device_validation"]), diffs
     return Check(status="pass", summary=f"{len(diffs)} devices accept the change"), diffs
 
 

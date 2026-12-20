@@ -1,0 +1,13 @@
+id: S09
+title: VLAN conflict
+request: create segment web2 vlan 100 on leaf1 ethernet-1/1
+env: {}
+approval: none
+action: none
+requires: [S03]
+expect:
+  final_state: REJECTED
+  checks: {P1: fail}
+  reasons: {P1: [vlan_in_use]}
+  device_writes: false
+  baseline_after: false

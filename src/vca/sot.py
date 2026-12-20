@@ -25,6 +25,8 @@ class Sot:
     services: dict[str, Service] = field(default_factory=dict)  # created by the agent only
     # Segment name to every leaf that holds its MAC-VRF, which outlives a port detach (Section 3.7).
     placement: dict[str, list[str]] = field(default_factory=dict)
+    # Spines a confirmed drain took out of service until an undrain (sot/drained.yaml).
+    drained: frozenset[str] = frozenset()
 
 
 def load(root: Path) -> Sot:
@@ -35,7 +37,40 @@ def load(root: Path) -> Sot:
     if problems:
         raise SotError("; ".join(problems))
     services, placement = _load_services(base / "services")
-    return Sot(fabric, baseline, services, placement)
+    return Sot(fabric, baseline, services, placement, _load_drained(base / DRAINED, fabric))
+
+
+DRAINED = "drained.yaml"
+
+
+def _load_drained(path: Path, fabric: dict) -> frozenset[str]:
+    if not path.exists():
+        return frozenset()
+    try:
+        data = yaml.safe_load(path.read_text())
+    except yaml.YAMLError as e:
+        raise SotError(f"{DRAINED}: not YAML: {e}") from None
+    if not isinstance(data, dict) or set(data) - {"spines"}:
+        raise SotError(f"{DRAINED}: only spines may be set")
+    spines = data.get("spines")
+    if not isinstance(spines, list) or not all(isinstance(s, str) for s in spines):
+        raise SotError(f"{DRAINED}: spines must list spine names")
+    roles = switch_roles(fabric)
+    for name in spines:
+        if roles.get(name) != "spine":
+            raise SotError(f"{DRAINED}: {name} is not a spine")
+    return frozenset(spines)
+
+
+def save_drained(root: Path, spines: set[str]) -> None:
+    """Write the drained spines, or remove the file when none is left."""
+    path = Path(root) / "sot" / DRAINED
+    if not spines:
+        path.unlink(missing_ok=True)
+        return
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(yaml.safe_dump({"spines": sorted(spines)}))
+    tmp.replace(path)
 
 
 def _member_devices(service: Service) -> set[str]:
@@ -91,7 +126,7 @@ def remove_service(root: Path, name: str) -> None:
 
 
 def record_change(root: Path, wanted) -> None:
-    """Keep sot/services/ in step with a change the devices confirmed."""
+    """Keep sot/services/ and sot/drained.yaml in step with a change the devices confirmed."""
     current = load(root)
     if wanted.type in ("l2_segment", "l3_tenant"):
         if wanted.action == "create":
@@ -110,6 +145,10 @@ def record_change(root: Path, wanted) -> None:
         updated = parse_intent(seg.model_dump(mode="json") | {"members": members})
         placement = current.placement.get(seg.name, []) + [wanted.device]
         save_service(root, updated, placement=placement)
+    elif wanted.type == "spine_drain":
+        save_drained(root, set(current.drained) | {wanted.spine})
+    elif wanted.type == "spine_undrain":
+        save_drained(root, set(current.drained) - {wanted.spine})
 
 
 def switch_roles(fabric: dict, members: list[str] | None = None) -> dict[str, str]:

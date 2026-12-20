@@ -1,0 +1,13 @@
+id: S11
+title: Uplink port
+request: create segment test vlan 300 on leaf1 ethernet-1/49
+env: {}
+approval: none
+action: none
+requires: []
+expect:
+  final_state: REJECTED
+  checks: {P1: fail}
+  reasons: {P1: [uplink_port]}
+  device_writes: false
+  baseline_after: false

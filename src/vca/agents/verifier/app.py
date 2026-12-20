@@ -33,6 +33,11 @@ SKILLS = [
                            "the rollback window.",
                tags=["verify", "postcheck"], input_modes=["application/json"],
                output_modes=["application/json", "text/plain"]),
+    AgentSkill(id="drift", name="Drift",
+               description="Each switch against the source of truth: config added, changed or "
+                           "removed by hand, one check per switch.",
+               tags=["verify", "drift"], input_modes=["application/json"],
+               output_modes=["application/json", "text/plain"]),
 ]  # fmt: skip
 
 

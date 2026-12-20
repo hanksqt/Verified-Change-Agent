@@ -1,0 +1,15 @@
+# A ping h1 to h2 every 100 ms runs from before the drain to after the confirm; its loss goes
+# into metrics.json. C2 expects the spine1 sessions down.
+id: S06
+title: Drain spine1
+request: drain spine1
+env: {}
+approval: approve
+action: continuous_ping
+requires: [S03]
+expect:
+  final_state: CONFIRMED
+  checks: {P1: pass, P2: pass, P3: pass, P4: pass, P5: pass, C2: pass, C4: pass}
+  reasons: {}
+  device_writes: true
+  baseline_after: false

@@ -1,0 +1,15 @@
+# The renderer adds a routing-policy statement; P3 must refuse it before anyone is asked.
+# P3 names paths the way the device diff prints them.
+id: S12
+title: Renderer touches the underlay
+request: attach leaf1 ethernet-1/2 to segment app
+env: {VCA_FAULT: touch_underlay}
+approval: none
+action: none
+requires: [S08]
+expect:
+  final_state: REJECTED
+  checks: {P1: pass, P2: pass, P3: fail}
+  reasons: {P3: [out_of_scope, "routing-policy / policy export-loopbacks / statement 99"]}
+  device_writes: false
+  baseline_after: false

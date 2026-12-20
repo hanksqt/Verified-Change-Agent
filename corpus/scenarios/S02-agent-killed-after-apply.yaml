@@ -1,0 +1,15 @@
+# The runner kills the change agent once the record is VERIFYING and restarts it after the
+# rollback window; the devices have rolled back by then and reconciliation records it.
+id: S02
+title: Agent killed after apply
+request: create segment web vlan 100 on leaf1 ethernet-1/1 and leaf2 ethernet-1/1
+env: {}
+approval: approve
+action: kill_change_agent_after_apply
+requires: []
+expect:
+  final_state: ROLLED_BACK_BY_DEVICE
+  checks: {P1: pass, P2: pass, P3: pass, P4: pass, P5: pass, C1: not_run, C2: not_run, C3: not_run, C4: not_run, C5: not_run, C6: not_run, C7: not_run}
+  reasons: {}
+  device_writes: true
+  baseline_after: true

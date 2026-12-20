@@ -153,3 +153,25 @@ def test_attach_adds_the_member_and_detach_keeps_the_leaf_in_placement(copied):
         ("leaf3", "ethernet-1/1"),
         ("leaf1", "ethernet-1/2"),
     ]
+
+
+def test_a_confirmed_drain_is_recorded_until_the_undrain(copied):
+    assert sot.load(copied).drained == frozenset()
+    sot.record_change(copied, _intent("spine1-drain"))
+    assert sot.load(copied).drained == {"spine1"}
+    assert yaml.safe_load((copied / "sot" / "drained.yaml").read_text()) == {"spines": ["spine1"]}
+    sot.record_change(copied, _intent("spine1-undrain"))
+    assert sot.load(copied).drained == frozenset()
+    assert not (copied / "sot" / "drained.yaml").exists()
+
+
+@pytest.mark.parametrize(
+    ("data", "message"),
+    [({"spines": ["leaf1"]}, "drained.yaml: leaf1 is not a spine"),
+     ({"spines": "spine1"}, "drained.yaml: spines must list spine names"),
+     ({"spines": ["spine1"], "since": "today"}, "drained.yaml: only spines may be set")],
+)  # fmt: skip
+def test_a_bad_drained_file_is_refused_with_its_name(copied, data, message):
+    (copied / "sot" / "drained.yaml").write_text(yaml.safe_dump(data))
+    with pytest.raises(sot.SotError, match=message):
+        sot.load(copied)

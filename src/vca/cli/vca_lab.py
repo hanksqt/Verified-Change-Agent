@@ -218,6 +218,7 @@ def reset(root: Path, connect: tx.Connect | None = None, profile: str = "full") 
         raise LabError(f"reset failed: {e}") from None
     for path in (root / "sot" / "services").glob("*.yaml"):
         path.unlink()
+    (root / "sot" / "drained.yaml").unlink(missing_ok=True)  # the reset undrained every spine
     counts = dict.fromkeys(nodes, 0)
     for op in ops:
         counts[op.device] += 1
