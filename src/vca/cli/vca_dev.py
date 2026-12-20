@@ -24,6 +24,7 @@ from vca.device.jsonrpc import JsonRpcClient, JsonRpcError
 from vca.device.values import entries
 from vca.paths import PATHS
 from vca.render import scope, services
+from vca.sim import target as sim_target
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 paths_app = typer.Typer(no_args_is_help=True, help="The path catalog in src/vca/paths.py.")
@@ -71,6 +72,10 @@ JSONRPC_RECORDINGS = {
 
 
 def lab_ca(root: Path) -> Path:
+    """The lab's CA, or the simulator's when VCA_SIM is set."""
+    sim = sim_target.load()
+    if sim:
+        return sim.ca
     lab = sot.load(root).fabric["lab"]
     return root / "lab" / f"clab-{lab}" / ".tls" / "ca" / "ca.pem"
 
@@ -81,13 +86,15 @@ def _password(root: Path, user: str) -> str:
 
 
 def gnmi_client(root: Path, node: str, user: str = "vca-ro") -> GnmiClient:
-    lab = sot.load(root).fabric["lab"]
-    return GnmiClient(f"clab-{lab}-{node}:57400", lab_ca(root), user, _password(root, user))
+    sim, lab = sim_target.load(), sot.load(root).fabric["lab"]
+    address = sim.address("gnmi", node) if sim else f"clab-{lab}-{node}:57400"
+    return GnmiClient(address, lab_ca(root), user, _password(root, user))
 
 
 def jsonrpc_client(root: Path, node: str, user: str = "vca-rw") -> JsonRpcClient:
-    lab = sot.load(root).fabric["lab"]
-    return JsonRpcClient(f"clab-{lab}-{node}", lab_ca(root), user, _password(root, user))
+    sim, lab = sim_target.load(), sot.load(root).fabric["lab"]
+    address = sim.address("jsonrpc", node) if sim else f"clab-{lab}-{node}"
+    return JsonRpcClient(address, lab_ca(root), user, _password(root, user))
 
 
 @dataclass(frozen=True)

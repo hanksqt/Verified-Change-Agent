@@ -37,6 +37,8 @@ class Lab:
     """The fabric as commit ids per switch and one config hash; each applied change adds a
     commit, a cancelled one adds a second and restores the hash."""
 
+    name = "fake"
+
     def __init__(self):
         self.calls, self.env, self.commit, self.hash = [], None, 0, "baseline"
         self.pending: dict[str, int] = {}
@@ -59,6 +61,9 @@ class Lab:
 
     def kill_change_agent(self):
         self.calls.append("kill")
+
+    def scenario_env(self, scenario):
+        return {}
 
     def commits(self):
         return {"leaf1": list(range(1, self.commit + 1))}
@@ -179,6 +184,7 @@ def test_a_run_resets_first_and_last_and_writes_one_result_each_plus_metrics(roo
     assert found["S03"]["checks"]["C4"]["status"] == "pass"
     assert found["S03"]["device_writes"] is True and found["S03"]["baseline_after"] is False
     metrics = json.loads((out / "metrics.json").read_text())
+    assert metrics["backend"] == "fake"
     assert set(metrics["timings"]) == {"S03", "S04"}
     assert set(metrics["timings"]["S03"]) == {
         "intent_to_plan",
@@ -243,6 +249,16 @@ def test_a_change_refused_at_plan_time_needs_no_answer(root):
     assert found["S09"]["final_state"] == "REJECTED" and found["S09"]["device_writes"] is False
     assert found["S09"]["checks"]["P1"]["summary"] == "vlan_in_use"
     assert [s[0] for s in agent.sent] == ["change"]
+
+
+def test_a_backend_may_add_settings_for_one_scenario_and_services_restart_around_it(root):
+    lab = Lab()
+    lab.scenario_env = lambda s: {"VCA_ROLLBACK_SECONDS": "5"} if s.id == "S04" else {}
+    go(root, lab, Agent(root, lab), [scenario("S03"), scenario("S04"), scenario("S05")])
+    starts = [c[1] for c in lab.calls if isinstance(c, tuple) and c[0] == "start"]
+    assert starts == [{"VCA_APPROVAL_TIMEOUT": "10"},
+                      {"VCA_APPROVAL_TIMEOUT": "10", "VCA_ROLLBACK_SECONDS": "5"},
+                      {"VCA_APPROVAL_TIMEOUT": "10"}]  # fmt: skip
 
 
 def test_s02_kills_the_agent_after_apply_and_restarts_it_once_the_devices_let_go(root):
@@ -357,3 +373,25 @@ def test_the_drain_loss_is_read_only_once_the_ping_has_finished(root):
     _, found = go(root, lab, Agent(root, lab), [scenario("S06", request="drain spine1",
                                                          action="continuous_ping")])  # fmt: skip
     assert found["S06"]["drain"] == {"sent": 1300, "received": 1291, "lost": 9}
+
+
+def test_a_sim_run_works_in_its_own_root_so_the_lab_s_sot_and_records_stay_as_they_are(tmp_path):
+    lab = tmp_path / "repo"
+    (lab / "sot" / "services").mkdir(parents=True)
+    for name in ("fabric.yaml", "baseline.yaml"):
+        (lab / "sot" / name).write_text((REPO / "sot" / name).read_text())
+    (lab / "sot" / "services" / "web.yaml").write_text("name: web\n")  # the lab runs web
+    (lab / ".secrets").mkdir()
+    work = runner.sim_root(lab)
+    assert work == lab / "run" / "sim-root"
+    assert (work / "sot" / "fabric.yaml").read_text() == (REPO / "sot" / "fabric.yaml").read_text()
+    assert (work / ".secrets").resolve() == (lab / ".secrets").resolve()
+    (work / "sot" / "services" / "web.yaml").unlink()  # what the simulated reset does
+    assert (lab / "sot" / "services" / "web.yaml").exists()
+    assert runner.sim_root(lab) == work  # a second run reuses it
+
+
+def test_a_sim_run_without_secrets_says_how_to_make_them(tmp_path):
+    (tmp_path / "sot").mkdir()
+    with pytest.raises(runner.RunnerError, match="make secrets"):
+        runner.sim_root(tmp_path)

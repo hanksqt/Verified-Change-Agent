@@ -203,6 +203,30 @@ def test_apply_starts_every_device_once_and_the_token_works_once(lab):
     assert "already applied" in again and len(lab.log) == 2
 
 
+@pytest.mark.parametrize(
+    ("env", "seconds"),
+    [({}, 120), ({"VCA_ROLLBACK_SECONDS": "5"}, 120),
+     ({"VCA_SIM": "run/sim/fabric.json", "VCA_ROLLBACK_SECONDS": "5"}, 5)],
+)  # fmt: skip
+def test_the_rollback_window_is_shortened_only_on_the_simulator(lab, monkeypatch, env, seconds):
+    for name in ("VCA_SIM", "VCA_ROLLBACK_SECONDS"):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    plan, token = planned()
+    ok("apply_change", change_id=plan["change_id"], approval_token=token)
+    assert lab.log[0] == ("leaf1", "start", seconds)
+
+
+@pytest.mark.parametrize("value", ["0", "301", "five"])
+def test_a_rollback_window_out_of_range_is_refused_before_any_write(lab, monkeypatch, value):
+    monkeypatch.setenv("VCA_SIM", "run/sim/fabric.json")
+    monkeypatch.setenv("VCA_ROLLBACK_SECONDS", value)
+    plan, token = planned()
+    reason = refused("apply_change", change_id=plan["change_id"], approval_token=token)
+    assert "VCA_ROLLBACK_SECONDS" in reason and lab.log == []
+
+
 def test_confirm_twice_sends_once_and_returns_the_same_record(lab):
     plan, token = planned()
     ok("apply_change", change_id=plan["change_id"], approval_token=token)

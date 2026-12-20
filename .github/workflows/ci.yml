@@ -42,4 +42,13 @@ jobs:
       - name: Unit and simulator
         run: uv run pytest -m "unit or sim" --cov=vca
 
-      # Steps 7 (pytest -m e2e_sim) and 8 (corpus) join in the phases that build them.
+      - name: End-to-end
+        run: uv run pytest -m e2e_sim
+
+      # vca-lab secrets makes random device passwords, MCP tokens and an approval key for this
+      # runner only; the simulated switches and the services read them from .secrets/.
+      - name: Corpus
+        run: |
+          uv run vca-lab secrets
+          uv run vca-corpus run --backend sim
+          uv run vca-corpus score --require-all

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Phase 11: Simulator, CI end-to-end and report
+- `vca-sim up` and `vca-sim down` run a simulated fabric in one process: five switches with gNMI
+  (Get, Set, Commit Confirmed) and JSON-RPC (validate, diff) on 127.0.0.1 behind a throwaway CA, and
+  a fabric model that derives BGP sessions, IMET destinations, MACs, routes and pings from their
+  config. The baseline config was recorded from the lab without /system.
+- `VCA_SIM=run/sim/fabric.json` points the device clients and the probe at it. Without it nothing
+  changes.
+- `vca-corpus run --backend sim` runs the 16 scenarios on the simulator in `run/sim-root`, so the
+  lab's `sot/` and change records stay as they are. S02's rollback window is 5 s there, and only there.
+- `tests/e2e_sim`: the Phase 9 flow and S02 and S16 on the simulator, with every process checked
+  gone at teardown. A parity test compares the simulator's answers with the recorded lab fixtures.
+- `vca-report build` writes the generated section of `docs/results.md` and `run/report/index.html`.
+  Corpus runs now record their backend in `metrics.json`.
+- `make ci` adds the end-to-end tests and the sim corpus, and CI runs both. `make check-p11`.
+
 ### Phase 10: Failure scenarios, drain, drift and the corpus on the lab
 - The 16 Appendix A scenarios as `corpus/scenarios/S01..S16-*.yaml`.
 - `vca-corpus run --backend lab` runs them in order through the change agent and writes one result per

@@ -39,6 +39,8 @@ vca = "vca.cli.vca:app"
 vca-dev = "vca.cli.vca_dev:app"
 vca-lab = "vca.cli.vca_lab:app"
 vca-corpus = "vca.corpus.cli:app"
+vca-report = "vca.report.build:app"
+vca-sim = "vca.sim.__main__:app"
 
 [build-system]
 requires = ["uv_build>=0.13.15,<0.14"]

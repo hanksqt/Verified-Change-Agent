@@ -99,7 +99,14 @@ switch got a new commit, and, for the two rollbacks, that the fabric ended where
 
 ## Results
 
-Not built yet (Phase 11).
+The 16 corpus scenarios pass on the lab (`make corpus`, about 11 minutes) and on the simulator
+(`make ci`, and every CI run). [docs/results.md](docs/results.md) has the scenario matrix for both,
+the timings of each confirmed change and the packets lost while spine1 drained.
+`uv run vca-report build` regenerates it, plus `run/report/index.html`.
+
+The simulator (`vca-sim`) proves the workflow logic: the agents, the MCP servers, the checks, the
+approvals and every rollback path. It does not prove EVPN. Its switches answer gNMI and JSON-RPC
+from a model of what the lab showed, so only lab runs say anything about the fabric itself.
 
 ## Quick start
 
@@ -108,9 +115,14 @@ What runs today needs uv 0.13.15 and Python 3.14, and no lab:
 ```
 make sync      # uv sync --locked
 make protos    # generate the gNMI stubs into src/vca/device/_gen/
-make test      # unit tests
+make test      # unit and simulator tests
 make lint
+make ci        # what CI runs: also the end-to-end tests and the 16 scenarios on the simulator
 ```
+
+`make ci` needs no lab, Docker or API key. `uv run vca-sim up` starts the simulated fabric on its own
+and prints a `VCA_SIM=...` setting. With that exported, `vca-dev` and the services `make services-up`
+starts talk to the simulator instead of the lab. `uv run vca-sim down` stops it.
 
 `bash scripts/preflight.sh` checks the laptop for the lab (Containerlab, gnmic, images, memory) and only reports.
 

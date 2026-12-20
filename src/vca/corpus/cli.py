@@ -19,6 +19,7 @@ RUNS = Path("run") / "corpus"
 
 class BackendName(StrEnum):
     lab = "lab"
+    sim = "sim"
 
 
 def _fail(message: str) -> None:
@@ -51,7 +52,11 @@ def run_cmd(
         _fail(str(e))
     out = root / RUNS / datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     try:
-        runner.run(root, runner.LabBackend(root, profile), runner.A2aAgent(), chosen, out)
+        if backend == BackendName.sim:
+            with runner.SimBackend(runner.sim_root(root), profile) as sim:
+                runner.run(sim.root, sim, runner.A2aAgent(), chosen, out)
+        else:
+            runner.run(root, runner.LabBackend(root, profile), runner.A2aAgent(), chosen, out)
     except Exception as e:  # setup or cleanup failed; the scenario results so far are on disk
         _fail(f"the run stopped: {e}")
     typer.echo(f"results in {out.relative_to(root)}; score with: vca-corpus score")

@@ -1,0 +1,882 @@
+{
+ "id": "S03",
+ "error": null,
+ "final_state": "CONFIRMED",
+ "checks": {
+  "P1": {
+   "evidence": {
+    "compared": {
+     "device_instances": {
+      "leaf1": [],
+      "leaf2": [],
+      "leaf3": []
+     },
+     "device_vnis": {
+      "leaf1": [],
+      "leaf2": [],
+      "leaf3": []
+     },
+     "sot_services": []
+    },
+    "problems": [],
+    "reasons": []
+   },
+   "id": "P1",
+   "status": "pass",
+   "summary": "P1 passed: the intent fits the fabric and the SoT"
+  },
+  "P2": {
+   "reasons": [],
+   "status": "pass",
+   "summary": "2 devices accept the change"
+  },
+  "P3": {
+   "evidence": {
+    "devices": [
+     "leaf1",
+     "leaf2"
+    ]
+   },
+   "id": "P3",
+   "status": "pass",
+   "summary": "every device diff is inside the intent's scope"
+  },
+  "P4": {
+   "evidence": {
+    "imet": {},
+    "problems": [],
+    "sessions": {
+     "leaf1": {
+      "10.0.1.1": "established",
+      "10.0.1.2": "established",
+      "192.168.11.2": "established",
+      "192.168.21.2": "established"
+     },
+     "leaf2": {
+      "10.0.1.1": "established",
+      "10.0.1.2": "established",
+      "192.168.12.2": "established",
+      "192.168.22.2": "established"
+     },
+     "leaf3": {
+      "10.0.1.1": "established",
+      "10.0.1.2": "established",
+      "192.168.13.2": "established",
+      "192.168.23.2": "established"
+     },
+     "spine1": {
+      "10.0.0.1": "established",
+      "10.0.0.2": "established",
+      "10.0.0.3": "established",
+      "192.168.11.1": "established",
+      "192.168.12.1": "established",
+      "192.168.13.1": "established"
+     },
+     "spine2": {
+      "10.0.0.1": "established",
+      "10.0.0.2": "established",
+      "10.0.0.3": "established",
+      "192.168.21.1": "established",
+      "192.168.22.1": "established",
+      "192.168.23.1": "established"
+     }
+    }
+   },
+   "id": "P4",
+   "status": "pass",
+   "summary": "5 switches healthy, 0 segments complete"
+  },
+  "P5": {
+   "evidence": {
+    "id": "01a2954b-c376-75ba-9733-075d3c8151e4",
+    "path": "/home/hshih/code/Verified-Change-Agent/run/snapshots/01a2954b-c376-75ba-9733-075d3c8151e4.json"
+   },
+   "id": "P5",
+   "status": "pass",
+   "summary": "snapshot 01a2954b-c376-75ba-9733-075d3c8151e4.json"
+  },
+  "C1": {
+   "evidence": {
+    "attempts": 1,
+    "devices": [
+     "leaf1",
+     "leaf2"
+    ],
+    "problems": []
+   },
+   "id": "C1",
+   "status": "pass",
+   "summary": "6 ops match the running config"
+  },
+  "C2": {
+   "evidence": {
+    "attempts": 1,
+    "drained": [],
+    "problems": [],
+    "sessions": {
+     "leaf1": {
+      "10.0.1.1": "established",
+      "10.0.1.2": "established",
+      "192.168.11.2": "established",
+      "192.168.21.2": "established"
+     },
+     "leaf2": {
+      "10.0.1.1": "established",
+      "10.0.1.2": "established",
+      "192.168.12.2": "established",
+      "192.168.22.2": "established"
+     },
+     "leaf3": {
+      "10.0.1.1": "established",
+      "10.0.1.2": "established",
+      "192.168.13.2": "established",
+      "192.168.23.2": "established"
+     },
+     "spine1": {
+      "10.0.0.1": "established",
+      "10.0.0.2": "established",
+      "10.0.0.3": "established",
+      "192.168.11.1": "established",
+      "192.168.12.1": "established",
+      "192.168.13.1": "established"
+     },
+     "spine2": {
+      "10.0.0.1": "established",
+      "10.0.0.2": "established",
+      "10.0.0.3": "established",
+      "192.168.21.1": "established",
+      "192.168.22.1": "established",
+      "192.168.23.1": "established"
+     }
+    }
+   },
+   "id": "C2",
+   "status": "pass",
+   "summary": "every expected session is as it should be"
+  },
+  "C3": {
+   "evidence": {
+    "attempts": 3,
+    "imet": {
+     "leaf1": 1,
+     "leaf2": 1
+    },
+    "problems": []
+   },
+   "id": "C3",
+   "status": "pass",
+   "summary": "IMET for VNI 10100 is present"
+  },
+  "C4": {
+   "evidence": {
+    "attempts": 1,
+    "pings": [
+     {
+      "from": "h1",
+      "large": 1,
+      "received": 3,
+      "sent": 3,
+      "to": "10.100.0.12"
+     }
+    ],
+    "problems": []
+   },
+   "id": "C4",
+   "status": "pass",
+   "summary": "1 host pairs reach"
+  },
+  "C5": {
+   "evidence": {
+    "attempts": 2,
+    "evpn_macs": {
+     "leaf1": {
+      "evpn": 1,
+      "want": 1
+     },
+     "leaf2": {
+      "evpn": 1,
+      "want": 1
+     }
+    },
+    "problems": []
+   },
+   "id": "C5",
+   "status": "pass",
+   "summary": "remote host MACs learnt over EVPN"
+  },
+  "C6": {
+   "evidence": {},
+   "id": "C6",
+   "status": "skip",
+   "summary": "not a tenant intent"
+  },
+  "C7": {
+   "evidence": {
+    "attempts": 1,
+    "problems": [],
+    "snapshot": "01a2954c-019a-7426-8893-14a6b7ef1b1e"
+   },
+   "id": "C7",
+   "status": "pass",
+   "summary": "nothing outside the change moved"
+  }
+ },
+ "change_id": "01a2954b-a410-7416-bc6a-39b58882a446",
+ "record": {
+  "change_id": "01a2954b-a410-7416-bc6a-39b58882a446",
+  "task_id": "6d7728c9-3c2c-4568-81fb-18c47de5a204",
+  "context_id": "3fafdb03-7db0-4a2a-8f7c-c9c6cc77f7e9",
+  "requester": "corpus",
+  "request": "create segment web vlan 100 on leaf1 ethernet-1/1 and leaf2 ethernet-1/1",
+  "brain": "scripted",
+  "state": "CONFIRMED",
+  "timestamps": {
+   "APPLYING": "2026-12-20T21:11:40.181+00:00",
+   "AWAITING_APPROVAL": "2026-12-20T21:11:40.155+00:00",
+   "CONFIRMED": "2026-12-20T21:11:57.013+00:00",
+   "CONFIRMING": "2026-12-20T21:11:56.750+00:00",
+   "PLANNING": "2026-12-20T21:11:32.121+00:00",
+   "PRECHECK": "2026-12-20T21:11:33.649+00:00",
+   "RECEIVED": "2026-12-20T21:11:32.112+00:00",
+   "VERIFYING": "2026-12-20T21:11:40.707+00:00"
+  },
+  "trace_id": "13700ce6dc8f5ac0b6f6953aa039fc09",
+  "intent": {
+   "action": "create",
+   "members": [
+    {
+     "device": "leaf1",
+     "port": "ethernet-1/1"
+    },
+    {
+     "device": "leaf2",
+     "port": "ethernet-1/1"
+    }
+   ],
+   "name": "web",
+   "type": "l2_segment",
+   "vlan": 100
+  },
+  "changeset": [
+   {
+    "device": "leaf1",
+    "op": "update",
+    "path": "/interface[name=ethernet-1/1]/subinterface[index=100]",
+    "value": {
+     "admin-state": "enable",
+     "type": "bridged",
+     "vlan": {
+      "encap": {
+       "single-tagged": {
+        "vlan-id": 100
+       }
+      }
+     }
+    }
+   },
+   {
+    "device": "leaf1",
+    "op": "update",
+    "path": "/network-instance[name=mac-web]",
+    "value": {
+     "admin-state": "enable",
+     "interface": [
+      {
+       "name": "ethernet-1/1.100"
+      }
+     ],
+     "protocols": {
+      "bgp-evpn": {
+       "bgp-instance": [
+        {
+         "admin-state": "enable",
+         "ecmp": 2,
+         "evi": 100,
+         "id": 1,
+         "vxlan-interface": "vxlan1.100"
+        }
+       ]
+      },
+      "bgp-vpn": {
+       "bgp-instance": [
+        {
+         "id": 1,
+         "route-target": {
+          "export-rt": "target:65000:10100",
+          "import-rt": "target:65000:10100"
+         }
+        }
+       ]
+      }
+     },
+     "type": "mac-vrf",
+     "vxlan-interface": [
+      {
+       "name": "vxlan1.100"
+      }
+     ]
+    }
+   },
+   {
+    "device": "leaf1",
+    "op": "update",
+    "path": "/tunnel-interface[name=vxlan1]/vxlan-interface[index=100]",
+    "value": {
+     "egress": {
+      "source-ip": "use-system-ipv4-address"
+     },
+     "ingress": {
+      "vni": 10100
+     },
+     "type": "bridged"
+    }
+   },
+   {
+    "device": "leaf2",
+    "op": "update",
+    "path": "/interface[name=ethernet-1/1]/subinterface[index=100]",
+    "value": {
+     "admin-state": "enable",
+     "type": "bridged",
+     "vlan": {
+      "encap": {
+       "single-tagged": {
+        "vlan-id": 100
+       }
+      }
+     }
+    }
+   },
+   {
+    "device": "leaf2",
+    "op": "update",
+    "path": "/network-instance[name=mac-web]",
+    "value": {
+     "admin-state": "enable",
+     "interface": [
+      {
+       "name": "ethernet-1/1.100"
+      }
+     ],
+     "protocols": {
+      "bgp-evpn": {
+       "bgp-instance": [
+        {
+         "admin-state": "enable",
+         "ecmp": 2,
+         "evi": 100,
+         "id": 1,
+         "vxlan-interface": "vxlan1.100"
+        }
+       ]
+      },
+      "bgp-vpn": {
+       "bgp-instance": [
+        {
+         "id": 1,
+         "route-target": {
+          "export-rt": "target:65000:10100",
+          "import-rt": "target:65000:10100"
+         }
+        }
+       ]
+      }
+     },
+     "type": "mac-vrf",
+     "vxlan-interface": [
+      {
+       "name": "vxlan1.100"
+      }
+     ]
+    }
+   },
+   {
+    "device": "leaf2",
+    "op": "update",
+    "path": "/tunnel-interface[name=vxlan1]/vxlan-interface[index=100]",
+    "value": {
+     "egress": {
+      "source-ip": "use-system-ipv4-address"
+     },
+     "ingress": {
+      "vni": 10100
+     },
+     "type": "bridged"
+    }
+   }
+  ],
+  "p1": {
+   "reasons": [],
+   "status": "pass",
+   "summary": "P1 passed: the intent fits the fabric and the SoT"
+  },
+  "p2": {
+   "reasons": [],
+   "status": "pass",
+   "summary": "2 devices accept the change"
+  },
+  "diffs": {
+   "leaf1": "      interface ethernet-1/1 {\n+         subinterface 100 {\n+             type bridged\n+             admin-state enable\n+             vlan {\n+                 encap {\n+                     single-tagged {\n+                         vlan-id 100\n+                     }\n+                 }\n+             }\n+         }\n      }\n      tunnel-interface vxlan1 {\n+         vxlan-interface 100 {\n+             type bridged\n+             ingress {\n+                 vni 10100\n+             }\n+             egress {\n+                 source-ip use-system-ipv4-address\n+             }\n+         }\n+     }\n+     network-instance mac-web {\n+         type mac-vrf\n+         admin-state enable\n+         interface ethernet-1/1.100 {\n+         }\n+         vxlan-interface vxlan1.100 {\n+         }\n+         protocols {\n+             bgp-evpn {\n+                 bgp-instance 1 {\n+                     admin-state enable\n+                     vxlan-interface vxlan1.100\n+                     evi 100\n+                     ecmp 2\n+                 }\n+             }\n+             bgp-vpn {\n+                 bgp-instance 1 {\n+                     route-target {\n+                         export-rt target:65000:10100\n+                         import-rt target:65000:10100\n+                     }\n+                 }\n+             }\n+         }\n      }\n",
+   "leaf2": "      interface ethernet-1/1 {\n+         subinterface 100 {\n+             type bridged\n+             admin-state enable\n+             vlan {\n+                 encap {\n+                     single-tagged {\n+                         vlan-id 100\n+                     }\n+                 }\n+             }\n+         }\n      }\n      tunnel-interface vxlan1 {\n+         vxlan-interface 100 {\n+             type bridged\n+             ingress {\n+                 vni 10100\n+             }\n+             egress {\n+                 source-ip use-system-ipv4-address\n+             }\n+         }\n+     }\n+     network-instance mac-web {\n+         type mac-vrf\n+         admin-state enable\n+         interface ethernet-1/1.100 {\n+         }\n+         vxlan-interface vxlan1.100 {\n+         }\n+         protocols {\n+             bgp-evpn {\n+                 bgp-instance 1 {\n+                     admin-state enable\n+                     vxlan-interface vxlan1.100\n+                     evi 100\n+                     ecmp 2\n+                 }\n+             }\n+             bgp-vpn {\n+                 bgp-instance 1 {\n+                     route-target {\n+                         export-rt target:65000:10100\n+                         import-rt target:65000:10100\n+                     }\n+                 }\n+             }\n+         }\n      }\n"
+  },
+  "plan_hash": "90db4efe11a4e46e27c940b06a6e6a62388b60fbec61cfb0782e284f139bbd4b",
+  "summary": "Create segment web (VLAN 100) on leaf1 ethernet-1/1 and leaf2 ethernet-1/1. Changes leaf1 and leaf2. Plan hash 90db4efe11a4.",
+  "precheck": {
+   "baseline_snapshot_id": "01a2954b-c376-75ba-9733-075d3c8151e4",
+   "change_id": "01a2954b-a410-7416-bc6a-39b58882a446",
+   "checks": [
+    {
+     "evidence": {
+      "compared": {
+       "device_instances": {
+        "leaf1": [],
+        "leaf2": [],
+        "leaf3": []
+       },
+       "device_vnis": {
+        "leaf1": [],
+        "leaf2": [],
+        "leaf3": []
+       },
+       "sot_services": []
+      },
+      "problems": [],
+      "reasons": []
+     },
+     "id": "P1",
+     "status": "pass",
+     "summary": "P1 passed: the intent fits the fabric and the SoT"
+    },
+    {
+     "evidence": {
+      "devices": [
+       "leaf1",
+       "leaf2"
+      ]
+     },
+     "id": "P3",
+     "status": "pass",
+     "summary": "every device diff is inside the intent's scope"
+    },
+    {
+     "evidence": {
+      "imet": {},
+      "problems": [],
+      "sessions": {
+       "leaf1": {
+        "10.0.1.1": "established",
+        "10.0.1.2": "established",
+        "192.168.11.2": "established",
+        "192.168.21.2": "established"
+       },
+       "leaf2": {
+        "10.0.1.1": "established",
+        "10.0.1.2": "established",
+        "192.168.12.2": "established",
+        "192.168.22.2": "established"
+       },
+       "leaf3": {
+        "10.0.1.1": "established",
+        "10.0.1.2": "established",
+        "192.168.13.2": "established",
+        "192.168.23.2": "established"
+       },
+       "spine1": {
+        "10.0.0.1": "established",
+        "10.0.0.2": "established",
+        "10.0.0.3": "established",
+        "192.168.11.1": "established",
+        "192.168.12.1": "established",
+        "192.168.13.1": "established"
+       },
+       "spine2": {
+        "10.0.0.1": "established",
+        "10.0.0.2": "established",
+        "10.0.0.3": "established",
+        "192.168.21.1": "established",
+        "192.168.22.1": "established",
+        "192.168.23.1": "established"
+       }
+      }
+     },
+     "id": "P4",
+     "status": "pass",
+     "summary": "5 switches healthy, 0 segments complete"
+    },
+    {
+     "evidence": {
+      "id": "01a2954b-c376-75ba-9733-075d3c8151e4",
+      "path": "/home/hshih/code/Verified-Change-Agent/run/snapshots/01a2954b-c376-75ba-9733-075d3c8151e4.json"
+     },
+     "id": "P5",
+     "status": "pass",
+     "summary": "snapshot 01a2954b-c376-75ba-9733-075d3c8151e4.json"
+    }
+   ],
+   "evidence": {
+    "plan_hash": "90db4efe11a4e46e27c940b06a6e6a62388b60fbec61cfb0782e284f139bbd4b",
+    "trace_id": "13700ce6dc8f5ac0b6f6953aa039fc09"
+   },
+   "kind": "precheck",
+   "verdict": "PASS"
+  },
+  "approval": {
+   "decision": "approve",
+   "plan_hash": "90db4efe11a4e46e27c940b06a6e6a62388b60fbec61cfb0782e284f139bbd4b",
+   "when": "2026-12-20T21:11:40.181+00:00",
+   "who": "corpus"
+  },
+  "apply": {
+   "change_id": "01a2954b-a410-7416-bc6a-39b58882a446",
+   "detail": "",
+   "devices": [
+    "leaf1",
+    "leaf2"
+   ],
+   "extended": null,
+   "plan_hash": "90db4efe11a4e46e27c940b06a6e6a62388b60fbec61cfb0782e284f139bbd4b",
+   "state": "VERIFYING",
+   "timestamps": {
+    "APPLYING": "2026-12-20T21:11:40.191002+00:00",
+    "VERIFYING": "2026-12-20T21:11:40.700256+00:00"
+   }
+  },
+  "postcheck": {
+   "baseline_snapshot_id": "01a2954b-c376-75ba-9733-075d3c8151e4",
+   "change_id": "01a2954b-a410-7416-bc6a-39b58882a446",
+   "checks": [
+    {
+     "evidence": {
+      "attempts": 1,
+      "devices": [
+       "leaf1",
+       "leaf2"
+      ],
+      "problems": []
+     },
+     "id": "C1",
+     "status": "pass",
+     "summary": "6 ops match the running config"
+    },
+    {
+     "evidence": {
+      "attempts": 1,
+      "drained": [],
+      "problems": [],
+      "sessions": {
+       "leaf1": {
+        "10.0.1.1": "established",
+        "10.0.1.2": "established",
+        "192.168.11.2": "established",
+        "192.168.21.2": "established"
+       },
+       "leaf2": {
+        "10.0.1.1": "established",
+        "10.0.1.2": "established",
+        "192.168.12.2": "established",
+        "192.168.22.2": "established"
+       },
+       "leaf3": {
+        "10.0.1.1": "established",
+        "10.0.1.2": "established",
+        "192.168.13.2": "established",
+        "192.168.23.2": "established"
+       },
+       "spine1": {
+        "10.0.0.1": "established",
+        "10.0.0.2": "established",
+        "10.0.0.3": "established",
+        "192.168.11.1": "established",
+        "192.168.12.1": "established",
+        "192.168.13.1": "established"
+       },
+       "spine2": {
+        "10.0.0.1": "established",
+        "10.0.0.2": "established",
+        "10.0.0.3": "established",
+        "192.168.21.1": "established",
+        "192.168.22.1": "established",
+        "192.168.23.1": "established"
+       }
+      }
+     },
+     "id": "C2",
+     "status": "pass",
+     "summary": "every expected session is as it should be"
+    },
+    {
+     "evidence": {
+      "attempts": 3,
+      "imet": {
+       "leaf1": 1,
+       "leaf2": 1
+      },
+      "problems": []
+     },
+     "id": "C3",
+     "status": "pass",
+     "summary": "IMET for VNI 10100 is present"
+    },
+    {
+     "evidence": {
+      "attempts": 1,
+      "pings": [
+       {
+        "from": "h1",
+        "large": 1,
+        "received": 3,
+        "sent": 3,
+        "to": "10.100.0.12"
+       }
+      ],
+      "problems": []
+     },
+     "id": "C4",
+     "status": "pass",
+     "summary": "1 host pairs reach"
+    },
+    {
+     "evidence": {
+      "attempts": 2,
+      "evpn_macs": {
+       "leaf1": {
+        "evpn": 1,
+        "want": 1
+       },
+       "leaf2": {
+        "evpn": 1,
+        "want": 1
+       }
+      },
+      "problems": []
+     },
+     "id": "C5",
+     "status": "pass",
+     "summary": "remote host MACs learnt over EVPN"
+    },
+    {
+     "evidence": {},
+     "id": "C6",
+     "status": "skip",
+     "summary": "not a tenant intent"
+    },
+    {
+     "evidence": {
+      "attempts": 1,
+      "problems": [],
+      "snapshot": "01a2954c-019a-7426-8893-14a6b7ef1b1e"
+     },
+     "id": "C7",
+     "status": "pass",
+     "summary": "nothing outside the change moved"
+    }
+   ],
+   "evidence": {
+    "plan_hash": "90db4efe11a4e46e27c940b06a6e6a62388b60fbec61cfb0782e284f139bbd4b",
+    "trace_id": "13700ce6dc8f5ac0b6f6953aa039fc09"
+   },
+   "kind": "postcheck",
+   "verdict": "PASS"
+  },
+  "reason": "",
+  "explanation": ""
+ },
+ "timings": {
+  "intent_to_plan": 1.537,
+  "plan_to_approval": 6.532,
+  "apply_to_verdict": 16.569,
+  "verdict_to_confirm": 0.263
+ },
+ "commits": {
+  "before": {
+   "spine1": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "spine2": [
+    1,
+    2
+   ],
+   "leaf1": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40
+   ],
+   "leaf2": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+   ],
+   "leaf3": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "after": {
+   "spine1": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "spine2": [
+    1,
+    2
+   ],
+   "leaf1": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41
+   ],
+   "leaf2": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25
+   ],
+   "leaf3": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  }
+ },
+ "device_writes": true,
+ "baseline_after": false
+}

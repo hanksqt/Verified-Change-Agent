@@ -14,6 +14,7 @@ import hashlib
 import json
 import logging
 import os
+import shutil
 import signal
 import subprocess
 import threading
@@ -63,10 +64,13 @@ class RunnerError(RuntimeError):
 
 
 class Backend(Protocol):
+    name: str  # lab or sim, written to metrics.json
+
     def reset(self) -> None: ...
     def start(self, env: dict[str, str]) -> None: ...
     def stop(self) -> None: ...
     def kill_change_agent(self) -> None: ...
+    def scenario_env(self, scenario: Scenario) -> dict[str, str]: ...  # added for one scenario
     def commits(self) -> dict[str, list]: ...
     def config_hash(self) -> str: ...
     def holding(self, change_id: str) -> list[str]: ...
@@ -131,6 +135,7 @@ class Run:
 
     def services(self, scenario: Scenario) -> None:
         env = {"VCA_APPROVAL_TIMEOUT": APPROVAL_TIMEOUT} | scenario.env
+        env |= self.backend.scenario_env(scenario)
         if scenario.env:
             env["VCA_LAB_FAULTS"] = "1"
         if env != self.env:
@@ -254,7 +259,7 @@ def run(root: Path, backend: Backend, agent: Agent, scenarios: list[Scenario], o
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True)
     state = Run(root, backend, agent, wait, sleep, clock)
-    metrics: dict = {"timings": {}}
+    metrics: dict = {"backend": backend.name, "timings": {}}
     passed: set[str] = set()
     try:
         backend.stop()
@@ -285,6 +290,8 @@ class LabBackend:
     """The Containerlab fabric: services through vca-lab, reads as vca-ro, pings and S16's hand
     edit through docker exec on the lab's own containers."""
 
+    name = "lab"
+
     def __init__(self, root: Path, profile: str = "full"):
         from vca.cli import vca_dev  # device modules need `make protos`
 
@@ -309,6 +316,9 @@ class LabBackend:
         from vca.cli import vca_lab
 
         vca_lab.services_down(self.root)
+
+    def scenario_env(self, scenario: Scenario) -> dict[str, str]:
+        return {}
 
     def kill_change_agent(self) -> None:
         """SIGKILL, as a crash would: no shutdown code runs."""
@@ -381,6 +391,71 @@ class LabBackend:
         path = Path(out_dir) / "final-snapshot.json"
         path.write_text(json.dumps(taken, indent=1, sort_keys=True) + "\n")
         return path
+
+
+def sim_root(root: Path) -> Path:
+    """Where a run on the simulator works: run/sim-root, with a fresh copy of sot/ and a link to
+    .secrets, so its resets and change records never touch the lab's sot/ or run/changes."""
+    root = Path(root)
+    if not (root / ".secrets").is_dir():
+        raise RunnerError("no .secrets/: run make secrets first")
+    work = root / "run" / "sim-root"
+    shutil.copytree(root / "sot", work / "sot", dirs_exist_ok=True)
+    link = work / ".secrets"
+    if not link.is_symlink():
+        link.symlink_to((root / ".secrets").resolve(), target_is_directory=True)
+    return work
+
+
+class SimBackend(LabBackend):
+    """The simulated fabric (vca-sim) behind the same reads as the lab, through VCA_SIM. Open it
+    with `with`: it starts the simulator unless one runs, and stops the one it started."""
+
+    name = "sim"
+
+    def __init__(self, root: Path, profile: str = "full"):
+        from vca.sim import fabric as sim_fabric
+        from vca.sim import target
+
+        super().__init__(root, profile)  # checks the profile before anything starts
+        self._sim, self._env = sim_fabric, target.ENV
+        self._saved = os.environ.get(target.ENV)
+        try:
+            path, self._started = sim_fabric.up(self.root)
+        except sim_fabric.SimUnavailable as e:
+            raise RunnerError(str(e)) from None
+        os.environ[target.ENV] = str(path)  # our reads and every service started from here
+
+    def __enter__(self) -> SimBackend:
+        return self
+
+    def __exit__(self, *exc) -> None:
+        if self._saved is None:
+            os.environ.pop(self._env, None)
+        else:
+            os.environ[self._env] = self._saved
+        if self._started:
+            self._sim.down(self.root)
+
+    def scenario_env(self, scenario: Scenario) -> dict[str, str]:
+        if scenario.action == "kill_change_agent_after_apply":
+            return {"VCA_ROLLBACK_SECONDS": "5"}  # the simulated timer runs out in 5 s, not 120 s
+        return {}
+
+    @contextmanager
+    def manual_edit(self) -> Iterator[None]:
+        """The hand edit as a commit-confirmed Set, cancelled once drift has been read."""
+        from vca.cli import vca_dev
+        from vca.device import tx
+
+        edit = [("update", f"/interface[name={EDIT_PORT}]", {"description": EDIT})]
+        with tx.GnmiDevice(vca_dev.gnmi_client(self.root, EDIT_NODE, "vca-rw")) as device:
+            device.start(edit, EDIT, EDIT_WINDOW)
+        try:
+            yield
+        finally:
+            with tx.GnmiDevice(vca_dev.gnmi_client(self.root, EDIT_NODE, "vca-rw")) as device:
+                device.cancel(EDIT)
 
 
 class A2aAgent:

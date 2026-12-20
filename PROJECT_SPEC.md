@@ -1139,7 +1139,7 @@ PASS: items 1 to 4 hold (5 passes or is skipped). FAIL: otherwise.
 2. Kill every subprocess on teardown, even after a failure, or the CI job hangs.
 3. No test in CI may need an API key or Docker.
 
-**Check: `make check-p11`** runs `make ci` with Docker stopped (`sudo systemctl stop docker.socket docker`, start both again after), then `uv run vca-report build`. PASS: `make ci` passes (16 of 16 scenarios in sim), the parity test passes, and `run/report/index.html` exists. FAIL: otherwise.
+**Check: `make check-p11`** runs after `make lab-down`. It confirms that `DOCKER_HOST=unix:///nonexistent.sock docker ps` fails, runs `env -u ANTHROPIC_API_KEY DOCKER_HOST=unix:///nonexistent.sock make ci`, then `uv run vca-report build`. Run `make lab-up` after. PASS: `make ci` passes (16 of 16 scenarios in sim), the parity test passes, and `run/report/index.html` exists. FAIL: otherwise.
 
 ### Phase 12: Docs and release
 

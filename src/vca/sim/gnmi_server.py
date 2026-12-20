@@ -12,7 +12,7 @@ import os
 import subprocess
 import threading
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from concurrent import futures
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -22,6 +22,7 @@ from pathlib import Path
 import grpc
 
 from vca.device._gen import gnmi_ext_pb2, gnmi_pb2, gnmi_pb2_grpc
+from vca.sim.tree import merge
 
 IN_PROGRESS = "Cannot commit transaction (commit confirmed in progress)"
 VNI_MAX = 16777215
@@ -67,17 +68,6 @@ def _child(node: dict, name: str, keys: dict[str, str], create: bool) -> dict | 
     return item
 
 
-def _merge(dst: dict, src: dict) -> None:
-    for raw, value in src.items():
-        key = _strip(raw)
-        if isinstance(value, dict) and isinstance(dst.get(key), dict):
-            _merge(dst[key], value)
-        else:
-            # shortcut: a list in a value replaces the stored list instead of merging by YANG key;
-            # Phase 6 builds the fabric model that needs key-aware merges.
-            dst[key] = copy.deepcopy(value)
-
-
 def _check_value(value: object, where: str) -> None:
     if isinstance(value, dict):
         for raw, inner in value.items():
@@ -90,7 +80,8 @@ def _check_value(value: object, where: str) -> None:
         )
 
 
-def _apply(tree: dict, ops: list[Op]) -> None:
+def apply_ops(tree: dict, ops: list[Op]) -> None:
+    """Apply gNMI ops to a config tree; SimError for a value the switch would refuse."""
     for action, elems, value in ops:
         if action == "delete":
             _delete(tree, elems)
@@ -105,7 +96,7 @@ def _put(tree: dict, elems: list[Elem], value: object, replace: bool) -> None:
             raise SimError(grpc.StatusCode.INVALID_ARGUMENT, "root value must be an object")
         if replace:
             tree.clear()
-        _merge(tree, value)
+        merge(tree, value)
         return
     parent = tree
     for name, keys in elems[:-1]:
@@ -122,7 +113,7 @@ def _put(tree: dict, elems: list[Elem], value: object, replace: bool) -> None:
     if replace and keys:
         node.clear()
         node.update({k: _key_value(v) for k, v in keys.items()})
-    _merge(node, value)
+    merge(node, value)
 
 
 def _delete(tree: dict, elems: list[Elem]) -> None:
@@ -166,6 +157,41 @@ def _find(tree: dict, elems: list[Elem]) -> list[tuple[list[Elem], object]]:
     return found
 
 
+def _wild(value: str) -> bool:
+    return any(c in value for c in "*?[")
+
+
+def _answer(tree: dict, elems: list[Elem]) -> list[tuple[list[Elem], object]]:
+    """What SR Linux answers for one requested path: a concrete path gives its node; a path with
+    a wildcard gives one update at the deepest concrete prefix holding only what matches, each
+    matched list entry with its keys even when nothing below it is set (docs/srl-notes.md)."""
+    cut = next((i for i, (_, keys) in enumerate(elems) if any(map(_wild, keys.values()))), None)
+    if cut is None:
+        return _find(tree, elems)
+    found = []
+    for done, node in _find(tree, elems[:cut]):
+        pruned = _prune(node, elems[cut:])
+        if pruned is not None:
+            found.append((done, pruned))
+    return found
+
+
+def _prune(node: object, elems: list[Elem]) -> dict | None:
+    name, keys = elems[0]
+    if not isinstance(node, dict) or name not in node:
+        return None
+    child, rest = node[name], elems[1:]
+    if not keys:
+        inner = _prune(child, rest) if rest else copy.deepcopy(child)
+        return None if inner is None else {name: inner}
+    items = []
+    for item in child if isinstance(child, list) else []:
+        if all(fnmatchcase(str(item.get(k, "")), v) for k, v in keys.items()):
+            inner = (_prune(item, rest) or {}) if rest else copy.deepcopy(item)
+            items.append({k: item[k] for k in keys if k in item} | inner)
+    return {name: items} if items else None
+
+
 @dataclass
 class _Pending:
     commit_id: str
@@ -182,6 +208,9 @@ class SimDevice:
         self.users = dict(users)
         self.running = copy.deepcopy(config or {})
         self.commits: list[dict] = []
+        self.last_change = _now()
+        # Operational state laid over config on a Get of type ALL; the fabric model sets it.
+        self.state: Callable[[], dict] | None = None
         self._pending: _Pending | None = None
         self._lock = threading.RLock()
 
@@ -189,14 +218,23 @@ class SimDevice:
         expected = self.users.get(username or "")
         return expected is not None and hmac.compare_digest(expected, password or "")
 
+    def config(self) -> dict:
+        with self._lock:
+            return copy.deepcopy(self.running)
+
     def get(self, elems: list[Elem], config_only: bool) -> list[tuple[list[Elem], object]]:
+        # Before taking our lock: the model reads every switch, each under its own lock.
+        state = self.state() if self.state and not config_only else None
         with self._lock:
             tree = self.running
             if not config_only:
                 tree = copy.deepcopy(tree)
+                if state:
+                    merge(tree, state)
                 system = tree.setdefault("system", {}).setdefault("configuration", {})
                 system["commit"] = copy.deepcopy(self.commits)
-            return _find(tree, elems)
+                system["last-change"] = self.last_change
+            return _answer(tree, elems)
 
     def set(self, ops: list[Op], commit: gnmi_ext_pb2.Commit | None, username: str) -> None:
         action = commit.WhichOneof("action") if commit else None
@@ -210,7 +248,7 @@ class SimDevice:
                 raise SimError(grpc.StatusCode.ABORTED, IN_PROGRESS)
             seconds = _seconds(commit.commit.rollback_duration) if commit else 0.0
             new = copy.deepcopy(self.running)
-            _apply(new, ops)
+            apply_ops(new, ops)
             entry = {
                 "id": len(self.commits) + 1,
                 "type": "private",
@@ -223,11 +261,12 @@ class SimDevice:
             self.commits.append(entry)
             if commit is None:
                 self.running, entry["ended"] = new, _now()
+                self.last_change = entry["ended"]
                 return
             self._pending = _Pending(
                 commit.id, self.running, entry, self._timer(commit.id, seconds)
             )
-            self.running = new
+            self.running, self.last_change = new, _now()
 
     def _timer(self, commit_id: str, seconds: float) -> threading.Timer:
         timer = threading.Timer(seconds, self._expire, args=(commit_id,))
@@ -260,7 +299,7 @@ class SimDevice:
     def _finish(self, keep: bool) -> None:
         pending, self._pending = self._pending, None
         if not keep:
-            self.running = pending.before
+            self.running, self.last_change = pending.before, _now()
         pending.entry["status"] = "complete" if keep else "failed"
         pending.entry["ended"] = _now()
 
@@ -384,11 +423,16 @@ def make_tls(directory: Path) -> Path:
             capture_output=True,
         )
 
+    # Python's ssl checks key usage strictly (VERIFY_X509_STRICT), so both certificates carry it.
     openssl("req", "-x509", *ec, "-days", "2", "-subj", "/CN=vca-sim-ca",
+            "-addext", "basicConstraints=critical,CA:TRUE",
+            "-addext", "keyUsage=critical,keyCertSign,cRLSign",
             "-keyout", "ca.key", "-out", "ca.pem")  # fmt: skip
     openssl("req", *ec, "-subj", "/CN=vca-sim", "-keyout", "server.key", "-out", "server.csr")
     (directory / "server.ext").write_text(
         "subjectAltName=IP:127.0.0.1,DNS:localhost\nbasicConstraints=CA:FALSE\n"
+        "keyUsage=critical,digitalSignature\nextendedKeyUsage=serverAuth\n"
+        "authorityKeyIdentifier=keyid\n"
     )
     openssl("x509", "-req", "-in", "server.csr", "-CA", "ca.pem", "-CAkey", "ca.key",
             "-CAcreateserial", "-days", "2", "-extfile", "server.ext",

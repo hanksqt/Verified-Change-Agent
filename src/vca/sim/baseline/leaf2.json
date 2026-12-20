@@ -1,0 +1,245 @@
+{
+ "interface": [
+  {
+   "admin-state": "enable",
+   "name": "ethernet-1/1",
+   "vlan-tagging": true
+  },
+  {
+   "admin-state": "enable",
+   "name": "ethernet-1/49",
+   "subinterface": [
+    {
+     "admin-state": "enable",
+     "index": 0,
+     "ip-mtu": 9000,
+     "ipv4": {
+      "address": [
+       {
+        "ip-prefix": "192.168.12.1/30"
+       }
+      ],
+      "admin-state": "enable"
+     }
+    }
+   ]
+  },
+  {
+   "admin-state": "enable",
+   "name": "ethernet-1/50",
+   "subinterface": [
+    {
+     "admin-state": "enable",
+     "index": 0,
+     "ip-mtu": 9000,
+     "ipv4": {
+      "address": [
+       {
+        "ip-prefix": "192.168.22.1/30"
+       }
+      ],
+      "admin-state": "enable"
+     }
+    }
+   ]
+  },
+  {
+   "admin-state": "enable",
+   "name": "mgmt0",
+   "subinterface": [
+    {
+     "admin-state": "enable",
+     "index": 0,
+     "ipv4": {
+      "admin-state": "enable",
+      "dhcp-client": {}
+     },
+     "ipv6": {
+      "admin-state": "enable",
+      "dhcp-client": {}
+     }
+    }
+   ]
+  },
+  {
+   "admin-state": "enable",
+   "name": "system0",
+   "subinterface": [
+    {
+     "admin-state": "enable",
+     "index": 0,
+     "ipv4": {
+      "address": [
+       {
+        "ip-prefix": "10.0.0.2/32"
+       }
+      ],
+      "admin-state": "enable"
+     }
+    }
+   ]
+  }
+ ],
+ "network-instance": [
+  {
+   "admin-state": "enable",
+   "interface": [
+    {
+     "name": "ethernet-1/49.0"
+    },
+    {
+     "name": "ethernet-1/50.0"
+    },
+    {
+     "name": "system0.0"
+    }
+   ],
+   "name": "default",
+   "protocols": {
+    "bgp": {
+     "admin-state": "enable",
+     "afi-safi": [
+      {
+       "admin-state": "enable",
+       "afi-safi-name": "srl_nokia-common:ipv4-unicast",
+       "multipath": {
+        "ebgp": {
+         "maximum-paths": 2
+        }
+       }
+      }
+     ],
+     "autonomous-system": 65102,
+     "group": [
+      {
+       "afi-safi": [
+        {
+         "admin-state": "enable",
+         "afi-safi-name": "srl_nokia-common:evpn"
+        },
+        {
+         "admin-state": "disable",
+         "afi-safi-name": "srl_nokia-common:ipv4-unicast"
+        }
+       ],
+       "group-name": "overlay",
+       "local-as": {
+        "as-number": 65000
+       },
+       "peer-as": 65000,
+       "transport": {
+        "local-address": "10.0.0.2"
+       }
+      },
+      {
+       "export-policy": [
+        "export-loopbacks"
+       ],
+       "group-name": "underlay",
+       "import-policy": [
+        "accept-loopbacks"
+       ],
+       "peer-as": 65100
+      }
+     ],
+     "neighbor": [
+      {
+       "peer-address": "10.0.1.1",
+       "peer-group": "overlay"
+      },
+      {
+       "peer-address": "10.0.1.2",
+       "peer-group": "overlay"
+      },
+      {
+       "peer-address": "192.168.12.2",
+       "peer-group": "underlay"
+      },
+      {
+       "peer-address": "192.168.22.2",
+       "peer-group": "underlay"
+      }
+     ],
+     "router-id": "10.0.0.2"
+    }
+   },
+   "type": "srl_nokia-network-instance:default"
+  },
+  {
+   "admin-state": "enable",
+   "description": "Management network instance",
+   "interface": [
+    {
+     "name": "mgmt0.0"
+    }
+   ],
+   "name": "mgmt",
+   "protocols": {
+    "linux": {
+     "export-neighbors": true,
+     "export-routes": true,
+     "import-routes": true
+    }
+   },
+   "type": "srl_nokia-network-instance:ip-vrf"
+  }
+ ],
+ "routing-policy": {
+  "policy": [
+   {
+    "default-action": {
+     "policy-result": "reject"
+    },
+    "name": "accept-loopbacks",
+    "statement": [
+     {
+      "action": {
+       "policy-result": "accept"
+      },
+      "match": {
+       "prefix": {
+        "prefix-set": "loopbacks"
+       }
+      },
+      "name": "10"
+     }
+    ]
+   },
+   {
+    "default-action": {
+     "policy-result": "reject"
+    },
+    "name": "export-loopbacks",
+    "statement": [
+     {
+      "action": {
+       "policy-result": "accept"
+      },
+      "match": {
+       "prefix": {
+        "prefix-set": "loopbacks"
+       }
+      },
+      "name": "10"
+     }
+    ]
+   }
+  ],
+  "prefix-set": [
+   {
+    "name": "loopbacks",
+    "prefix": [
+     {
+      "ip-prefix": "10.0.0.0/16",
+      "mask-length-range": "32..32"
+     }
+    ]
+   }
+  ]
+ },
+ "tunnel-interface": [
+  {
+   "name": "vxlan1"
+  }
+ ]
+}

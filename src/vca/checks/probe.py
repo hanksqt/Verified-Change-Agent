@@ -7,7 +7,10 @@ allow-list before anything runs, and argv is a list (never a shell string).
 import ipaddress
 import re
 import subprocess
+import sys
 from dataclasses import dataclass
+
+from vca.sim import target as sim_target
 
 COUNTS = re.compile(r"(\d+) packets transmitted, (\d+) (?:packets )?received")
 MAX_CONTINUOUS = 600  # seconds, Section 3.12
@@ -74,6 +77,8 @@ class Prober:
 
     def _argv(self, host: str, target: str, options: list[str]) -> list[str]:
         ip = self.check(host, target)
+        if sim_target.load():  # the simulator answers from its fabric model, same output lines
+            return [sys.executable, "-m", "vca.sim.ping", host, *options, ip]
         return ["docker", "exec", f"clab-{self.lab}-{host}", "ping", *options, ip]
 
     def _ping(self, host: str, target: str, options: list[str], timeout: int) -> PingResult:

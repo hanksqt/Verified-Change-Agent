@@ -37,6 +37,19 @@ server, verifier = fabric_common.make_server(
 )
 
 ROLLBACK_SECONDS = 120  # Section 3.16
+SIM_ROLLBACK = "VCA_ROLLBACK_SECONDS"  # S02 on the simulator lets the timer run out in 5 s
+
+
+def rollback_seconds() -> int:
+    """120 s, unless the simulator (VCA_SIM) runs with VCA_ROLLBACK_SECONDS; the lab never does."""
+    value = os.environ.get(SIM_ROLLBACK)
+    if not value or not os.environ.get("VCA_SIM"):
+        return ROLLBACK_SECONDS
+    if not value.isdigit() or not 1 <= int(value) <= 300:
+        raise ToolError(f"{SIM_ROLLBACK} must be 1 to 300 seconds, not {value!r}")
+    return int(value)
+
+
 FINAL = ("CONFIRMED", "ROLLED_BACK", "ROLLED_BACK_BY_DEVICE")
 TRANSACTIONS: dict[str, tx.Transaction] = {}  # changes this process holds open
 _LOCK = threading.Lock()
@@ -212,6 +225,7 @@ def apply_change(
         same = False
     if not same:
         raise ToolError(f"the plan changed after it was hashed; plan change {change_id} again")
+    seconds = rollback_seconds()
     devices = sorted({o["device"] for o in plan.ops})
     record = {"change_id": change_id, "state": "APPLYING", "plan_hash": plan.plan_hash,
               "devices": devices, "timestamps": {"APPLYING": _now()}}  # fmt: skip
@@ -222,8 +236,7 @@ def apply_change(
             raise ToolError(f"change {change_id} was already applied; a token works once") from None
         with os.fdopen(fd, "w") as f:
             f.write(json.dumps(record, indent=1, sort_keys=True) + "\n")
-        transaction = tx.Transaction(change_id, plan.ops, _connect, root() / "run",
-                                     ROLLBACK_SECONDS)  # fmt: skip
+        transaction = tx.Transaction(change_id, plan.ops, _connect, root() / "run", seconds)
         try:
             transaction.apply()
         except lock.LockedError as e:

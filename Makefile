@@ -6,7 +6,7 @@ GEN := src/vca/device/_gen
 UPSTREAM_IMPORT := import "github.com/openconfig/gnmi/proto/gnmi_ext/gnmi_ext.proto";
 LOCAL_IMPORT := import "vca/device/_gen/gnmi_ext.proto";
 
-.PHONY: sync protos lint test ci secrets startup lab-up lab-up-mini lab-down check-p0 check-p1 check-p2 check-p3 check-p4 check-p5 check-p6 check-p7 check-p8 check-p9 check-p10 corpus services-up services-down
+.PHONY: sync protos lint test ci secrets startup lab-up lab-up-mini lab-down check-p0 check-p1 check-p2 check-p3 check-p4 check-p5 check-p6 check-p7 check-p8 check-p9 check-p10 check-p11 corpus services-up services-down e2e corpus-sim
 
 TOPO := lab/vca.clab.yml
 MINI := lab/vca-mini.clab.yml
@@ -50,8 +50,16 @@ lab-up-mini: secrets startup
 lab-down:
 	containerlab destroy -t $(TOPO) --cleanup
 
-# Section 6.3 steps 7 and 8 (e2e_sim, corpus) join when their code exists (docs/decisions.md, row 22).
-ci: lint protos test
+# Section 6.3 steps 7 (end-to-end) and 8 (corpus).
+e2e:
+	uv run pytest -m e2e_sim
+
+# The 16 scenarios on the simulator; `secrets` only adds missing files (CI starts with none).
+corpus-sim: secrets
+	uv run vca-corpus run --backend sim
+	uv run vca-corpus score --require-all
+
+ci: lint protos test e2e corpus-sim
 
 check-p0:
 	bash scripts/preflight.sh
@@ -135,3 +143,15 @@ check-p6:
 		tests/unit/test_checks_precheck.py tests/unit/test_checks_postcheck.py \
 		tests/unit/test_vca_cli.py tests/unit/test_paths.py tests/unit/test_vca_dev.py
 	uv run pytest -m lab tests/lab/test_p6_checks.py
+
+# Section 5 Phase 11: everything CI runs with the lab destroyed, Docker out of reach and no API key in
+# the environment, then the report (docs/decisions.md, row 108). Run make lab-down first, lab-up after.
+NO_DOCKER := unix:///nonexistent.sock
+
+check-p11:
+	@if getent hosts clab-vca-leaf1 >/dev/null; then \
+		echo "check-p11: the lab is up; run make lab-down first" >&2; exit 1; fi
+	! DOCKER_HOST=$(NO_DOCKER) docker ps
+	env -u ANTHROPIC_API_KEY DOCKER_HOST=$(NO_DOCKER) $(MAKE) ci
+	uv run vca-report build
+	test -f run/report/index.html

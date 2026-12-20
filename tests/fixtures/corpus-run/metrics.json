@@ -1,0 +1,46 @@
+{
+ "backend": "lab",
+ "timings": {
+  "S03": {
+   "intent_to_plan": 1.537,
+   "plan_to_approval": 6.532,
+   "apply_to_verdict": 16.569,
+   "verdict_to_confirm": 0.263
+  },
+  "S04": {
+   "intent_to_plan": 1.351,
+   "plan_to_approval": 6.929,
+   "apply_to_verdict": 21.2,
+   "verdict_to_confirm": 0.266
+  },
+  "S05": {
+   "intent_to_plan": 1.788,
+   "plan_to_approval": 6.781,
+   "apply_to_verdict": 31.087,
+   "verdict_to_confirm": 0.431
+  },
+  "S06": {
+   "intent_to_plan": 0.184,
+   "plan_to_approval": 6.408,
+   "apply_to_verdict": 12.058,
+   "verdict_to_confirm": 0.148
+  },
+  "S07": {
+   "intent_to_plan": 0.209,
+   "plan_to_approval": 6.498,
+   "apply_to_verdict": 48.568,
+   "verdict_to_confirm": 0.187
+  },
+  "S08": {
+   "intent_to_plan": 0.395,
+   "plan_to_approval": 7.461,
+   "apply_to_verdict": 10.807,
+   "verdict_to_confirm": 0.144
+  }
+ },
+ "drain": {
+  "sent": 1239,
+  "received": 1239,
+  "lost": 0
+ }
+}
