@@ -20,10 +20,10 @@ from a2a.types import Message, Role, SendMessageRequest, TaskState
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel
-from vca.agents.verifier.executor import VerifierExecutor
 
 from vca import plans
 from vca.agents.verifier import app as verifier_app
+from vca.agents.verifier.executor import VerifierExecutor
 from vca.device.values import entries
 from vca.mcp_servers import fabric_common
 

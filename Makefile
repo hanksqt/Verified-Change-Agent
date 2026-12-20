@@ -26,8 +26,8 @@ protos:
 		$(GEN)/gnmi_ext.proto $(GEN)/gnmi.proto
 
 lint:
-	uv run ruff check .
-	uv run ruff format --check .
+	uv run ruff check --no-cache .
+	uv run ruff format --no-cache --check .
 
 test:
 	uv run pytest -m "unit or sim"
