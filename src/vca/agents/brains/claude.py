@@ -42,6 +42,20 @@ EXPLAIN = """In one or two plain sentences for a network operator, say why this 
 back, from the failed checks given. No preamble."""
 
 
+# The change agent fills these itself; the request text is already in the change record.
+BOOKKEEPING = frozenset({"change_id", "requested_by", "reason"})
+
+
+def _offered(variant: dict) -> dict:
+    """One intent type's schema without the bookkeeping fields."""
+    found = dict(variant)
+    if "properties" in found:
+        found["properties"] = {k: v for k, v in found["properties"].items() if k not in BOOKKEEPING}
+    if "required" in found:
+        found["required"] = [k for k in found["required"] if k not in BOOKKEEPING]
+    return found
+
+
 def _submit_tool() -> dict:
     schema = intents.json_schema()  # a oneOf at the top; a tool's input must be an object
     return {
@@ -54,7 +68,7 @@ def _submit_tool() -> dict:
             },
             "required": ["intent"],
             "additionalProperties": False,
-            "$defs": schema["$defs"],
+            "$defs": {name: _offered(variant) for name, variant in schema["$defs"].items()},
         },
     }
 
@@ -128,7 +142,7 @@ class ClaudeBrain:
                 found = submitted.input.get("intent") if isinstance(submitted.input, dict) else None
                 if not isinstance(found, dict):
                     raise BrainRefused("the model gave no intent")
-                return found
+                return {k: v for k, v in found.items() if k not in BOOKKEEPING}
             if not uses:
                 raise BrainRefused("the model gave no intent")
             messages.append({"role": "assistant", "content": response.content})

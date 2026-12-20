@@ -72,6 +72,24 @@ def test_the_model_gets_only_read_only_fabric_tools_and_submit_intent(tmp_path):
                 "snapshot", "ping"} & names  # fmt: skip
 
 
+def test_the_model_is_never_offered_the_change_agents_bookkeeping_fields(tmp_path):
+    fake = Fake(message(use("submit_intent", {"intent": WEB})))
+    run(brain(tmp_path, fake).intent("connect the web servers"))
+    (submit,) = [t for t in fake.requests[0]["tools"] if t["name"] == "submit_intent"]
+    variants = submit["input_schema"]["$defs"]
+    assert {"L2Segment", "L3Tenant", "SpineDrain"} <= set(variants)
+    for name, variant in variants.items():
+        offered = set(variant.get("properties", {})) | set(variant.get("required", []))
+        assert not {"change_id", "requested_by", "reason"} & offered, name
+    assert "vlan" in variants["L2Segment"]["properties"]
+
+
+def test_bookkeeping_the_model_sends_anyway_is_dropped(tmp_path):
+    sent = WEB | {"reason": "Connect the web servers", "requested_by": "x"}
+    fake = Fake(message(use("submit_intent", {"intent": sent})))
+    assert run(brain(tmp_path, fake).intent("connect the web servers")) == WEB
+
+
 @pytest.mark.parametrize("name", ["apply_change", "snapshot", "plan_change", "ping"])
 def test_a_tool_that_is_not_read_only_is_never_given_to_the_model(tmp_path, name):
     tool = {"name": name, "description": "x", "input_schema": {"type": "object"}}
