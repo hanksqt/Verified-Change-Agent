@@ -156,25 +156,32 @@ def _differs(actual: object, wanted: object, where: str = "") -> str | None:
     return None if same else f"{where} is {_bare(actual)!r}, not {wanted!r}"
 
 
+def op_differences(changeset, reader: Reader) -> list[str]:
+    """Each op of the ChangeSet the running config does not yet reflect, as "device op path: why".
+    Empty once every op is in (C1); before the apply it is the diff (decision 30)."""
+    found = []
+    for device in changeset.devices():
+        ops = [o for o in changeset.ops if o.device == device]
+        running = reader.config(device, [o.path for o in ops])
+        for op in ops:
+            updates, where = running.get(op.path, []), f"{device} {op.op} {op.path}"
+            if op.op == "delete":
+                if updates:
+                    found.append(f"{where}: still in the running config")
+            elif not updates:
+                found.append(f"{where}: not in the running config")
+            else:
+                differs = _differs(_value(updates), op.value)
+                if differs:
+                    found.append(f"{where}: {differs}")
+    return found
+
+
 def check_c1(changeset, reader: Reader) -> CheckResult:
     """The decision 30 in-code diff: every op of the ChangeSet is what the device runs."""
 
     def run() -> CheckResult:
-        problems = []
-        for device in changeset.devices():
-            ops = [o for o in changeset.ops if o.device == device]
-            running = reader.config(device, [o.path for o in ops])
-            for op in ops:
-                found, where = running.get(op.path, []), f"{device} {op.op} {op.path}"
-                if op.op == "delete":
-                    if found:
-                        problems.append(f"{where}: still in the running config")
-                elif not found:
-                    problems.append(f"{where}: not in the running config")
-                else:
-                    differs = _differs(_value(found), op.value)
-                    if differs:
-                        problems.append(f"{where}: {differs}")
+        problems = op_differences(changeset, reader)
         ok = f"{len(changeset.ops)} ops match the running config"
         return _result("C1", problems, ok, {"devices": changeset.devices()})
 

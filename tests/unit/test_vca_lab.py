@@ -1,7 +1,9 @@
 import copy
 import json
+import os
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -12,9 +14,10 @@ from typer.testing import CliRunner
 
 from vca import sot
 from vca.cli import vca_lab
+from vca.mcp_servers import SERVERS
 
 REPO = Path(__file__).resolve().parents[2]
-SECRETS = ["srl_vca_rw", "srl_vca_ro", "approval_key"]
+SECRETS = ["srl_vca_rw", "srl_vca_ro", "approval_key", "mcp_tokens.json"]
 
 
 @pytest.fixture
@@ -36,6 +39,20 @@ def test_secrets_are_created_private_with_random_values(root):
     assert re.fullmatch(r"[A-Za-z0-9]{24}", (root / ".secrets/srl_vca_rw").read_text())
     assert re.fullmatch(r"[0-9a-f]{64}", (root / ".secrets/approval_key").read_text())
     assert (root / ".secrets/srl_vca_rw").read_text() != (root / ".secrets/srl_vca_ro").read_text()
+
+
+def test_mcp_tokens_give_each_client_one_token_per_server_it_uses(root):
+    vca_lab.ensure_secrets(root)
+    tokens = json.loads((root / ".secrets/mcp_tokens.json").read_text())["tokens"]
+    assert sorted((t["client_id"], t["server"], tuple(t["scopes"])) for t in tokens) == [
+        ("change-agent", "fabric-ro", ("fabric:read",)),
+        ("change-agent", "fabric-rw", ("fabric:write",)),
+        ("claude-code", "fabric-ro", ("fabric:read",)),
+        ("verifier", "fabric-ro", ("fabric:read",)),
+        ("verifier", "probe", ("probe:run",)),
+    ]
+    assert all(re.fullmatch(r"[0-9a-f]{64}", t["token"]) for t in tokens)
+    assert len({t["token"] for t in tokens}) == 5
 
 
 def test_a_second_secrets_run_creates_nothing_and_keeps_every_value(root):
@@ -151,3 +168,87 @@ def test_vca_lab_loads_without_the_generated_grpc_stubs():
     code = "import sys; sys.modules['vca.device._gen'] = None; import vca.cli.vca_lab"
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)  # noqa: S603
     assert done.returncode == 0, done.stderr[-400:]
+
+
+class Spawned:
+    """Stands in for Popen: records argv and options, hands out pids."""
+
+    def __init__(self):
+        self.calls, self.next_pid, self.listening = [], 4000, set()
+
+    def __call__(self, argv, **kwargs):
+        self.next_pid += 1
+        self.calls.append((argv, kwargs))
+        name = next(n for n, m in vca_lab.SERVICES.items() if argv[-1] == m)
+        self.listening.add(SERVERS[name][0])  # it comes up on its own port
+        return type("P", (), {"pid": self.next_pid, "poll": lambda self: None})()
+
+
+def test_services_up_starts_each_server_once_with_its_log(root):
+    vca_lab.ensure_secrets(root)
+    spawn = Spawned()
+    started = vca_lab.services_up(root, spawn=spawn, alive=lambda pid, module: False,
+                                  ready=spawn.listening.__contains__)  # fmt: skip
+    assert started == ["fabric-rw", "fabric-ro", "probe"]
+    argv, options = spawn.calls[1]
+    assert argv == [sys.executable, "-m", "vca.mcp_servers.fabric_ro"]
+    assert options["cwd"] == root and options["start_new_session"] is True
+    assert (root / "run/pids/fabric-ro.pid").read_text() == "4002"
+    assert (root / "run/logs").is_dir()
+
+
+def test_services_up_leaves_a_running_server_alone(root):
+    vca_lab.ensure_secrets(root)
+    (root / "run/pids").mkdir(parents=True)
+    (root / "run/pids/probe.pid").write_text("777")
+    spawn = Spawned()
+    started = vca_lab.services_up(root, spawn=spawn, ready=spawn.listening.__contains__,
+                                  alive=lambda pid, module: pid == 777)  # fmt: skip
+    assert started == ["fabric-rw", "fabric-ro"]
+    assert (root / "run/pids/probe.pid").read_text() == "777"
+
+
+def test_services_up_refuses_a_port_another_process_holds(root):
+    vca_lab.ensure_secrets(root)
+    spawn = Spawned()
+    with pytest.raises(
+        vca_lab.LabError, match="fabric-ro was not started: 127.0.0.1:8202 is in use"
+    ):
+        vca_lab.services_up(root, spawn=spawn, alive=lambda pid, module: False,
+                            ready=lambda port: port == 8202 or port in spawn.listening)  # fmt: skip
+    assert [argv[-1] for argv, _ in spawn.calls] == ["vca.mcp_servers.fabric_rw"]
+
+
+def test_services_up_needs_the_mcp_tokens(root):
+    with pytest.raises(vca_lab.LabError, match="run make secrets first"):
+        vca_lab.services_up(root, spawn=Spawned(), ready=lambda port: True)
+
+
+def test_services_up_fails_when_a_server_never_listens(root):
+    vca_lab.ensure_secrets(root)
+    with pytest.raises(
+        vca_lab.LabError, match="fabric-rw did not start: see run/logs/fabric-rw.log"
+    ):
+        vca_lab.services_up(root, spawn=Spawned(), alive=lambda pid, module: False,
+                            ready=lambda port: False, wait=0.0)  # fmt: skip
+
+
+def test_services_down_stops_live_servers_and_drops_stale_pid_files(root):
+    (root / "run/pids").mkdir(parents=True)
+    for name, pid in (("fabric-rw", "501"), ("fabric-ro", "502"), ("probe", "503")):
+        (root / f"run/pids/{name}.pid").write_text(pid)
+    live, signalled = {502}, []
+
+    def kill(pid, sig):
+        signalled.append((pid, sig))
+        live.discard(pid)  # it exits on SIGTERM
+
+    stopped = vca_lab.services_down(root, alive=lambda pid, module: pid in live, kill=kill)
+    assert stopped == ["fabric-ro"] and signalled == [(502, signal.SIGTERM)]
+    assert list((root / "run/pids").iterdir()) == []
+
+
+def test_alive_needs_the_pid_to_run_that_module():
+    assert vca_lab.process_runs(os.getpid(), "pytest") is True
+    assert vca_lab.process_runs(os.getpid(), "vca.mcp_servers.fabric_ro") is False
+    assert vca_lab.process_runs(2**22 + 1, "pytest") is False

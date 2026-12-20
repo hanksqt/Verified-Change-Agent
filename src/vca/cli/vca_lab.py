@@ -1,8 +1,14 @@
 """vca-lab: lab secrets, startup configs and reset (Sections 3.5 and 3.14). Run from the root."""
 
+import json
 import os
 import secrets
+import signal
+import socket
 import string
+import subprocess
+import sys
+import time
 import uuid
 from collections.abc import Callable
 from pathlib import Path
@@ -11,6 +17,7 @@ from typing import TYPE_CHECKING
 import typer
 
 from vca import sot
+from vca.mcp_servers import CLIENTS, SERVERS
 from vca.render.baseline import host_ports, render_startup
 
 if TYPE_CHECKING:
@@ -28,6 +35,8 @@ HOST_PORT = {"admin-state": "enable", "vlan-tagging": True}
 KEEP = ("default", "mgmt")  # hard rule 6: never touch mgmt
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
+services_app = typer.Typer(no_args_is_help=True, help="The three MCP servers, in the background.")
+app.add_typer(services_app, name="services")
 
 ALPHABET = string.ascii_letters + string.digits
 
@@ -46,7 +55,19 @@ def _generators(baseline: dict) -> dict[str, Callable[[], str]]:
         u["secret"]: _password for u in baseline["users"].values()
     }
     gens["approval_key"] = lambda: secrets.token_hex(32)
+    gens["mcp_tokens.json"] = _mcp_tokens
     return gens
+
+
+def _mcp_tokens() -> str:
+    """One random bearer token per client per server it uses; a token carries its server's scope."""
+    tokens = [
+        {"client_id": client, "server": server, "scopes": [SERVERS[server][1]],
+         "token": secrets.token_hex(32)}
+        for client, servers in CLIENTS.items()
+        for server in servers
+    ]  # fmt: skip
+    return json.dumps({"tokens": tokens}, indent=1) + "\n"
 
 
 def ensure_secrets(root: Path) -> list[str]:
@@ -200,6 +221,86 @@ def reset(root: Path, connect: tx.Connect | None = None, profile: str = "full") 
     return counts
 
 
+SERVICES = {
+    "fabric-rw": "vca.mcp_servers.fabric_rw",
+    "fabric-ro": "vca.mcp_servers.fabric_ro",
+    "probe": "vca.mcp_servers.probe",
+}
+
+
+def process_runs(pid: int, module: str) -> bool:
+    """Alive and running `module`: a pid the OS has reused for something else is not ours."""
+    try:
+        return module.encode() in Path(f"/proc/{pid}/cmdline").read_bytes()
+    except OSError:
+        return False
+
+
+def _listening(port: int) -> bool:
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=0.5):
+            return True
+    except OSError:
+        return False
+
+
+def _pid(path: Path) -> int:
+    try:
+        return int(path.read_text().strip())
+    except OSError, ValueError:
+        return 0
+
+
+def services_up(root: Path, spawn=subprocess.Popen, alive=process_runs, ready=_listening,
+                wait: float = 15.0) -> list[str]:  # fmt: skip
+    """Start each MCP server that is not running, in its own session, logging to run/logs/."""
+    if not (root / ".secrets" / "mcp_tokens.json").exists():
+        raise LabError("no .secrets/mcp_tokens.json: run make secrets first")
+    pids, logs = root / "run" / "pids", root / "run" / "logs"
+    pids.mkdir(parents=True, exist_ok=True)
+    logs.mkdir(parents=True, exist_ok=True)
+    started = []
+    for name, module in SERVICES.items():
+        pid_file = pids / f"{name}.pid"
+        if alive(_pid(pid_file), module):
+            continue
+        port = SERVERS[name][0]
+        if ready(port):  # clients would hand their bearer tokens to whatever listens there
+            raise LabError(f"{name} was not started: 127.0.0.1:{port} is in use by another process")
+        with (logs / f"{name}.log").open("a") as log:
+            process = spawn([sys.executable, "-m", module], cwd=root, stdout=log,
+                            stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                            start_new_session=True)  # fmt: skip
+        pid_file.write_text(str(process.pid))
+        deadline = time.monotonic() + wait
+        while not ready(port):
+            if process.poll() is not None or time.monotonic() >= deadline:
+                raise LabError(f"{name} did not start: see run/logs/{name}.log")
+            time.sleep(0.2)
+        started.append(name)
+    return started
+
+
+def services_down(root: Path, alive=process_runs, kill=os.kill, wait: float = 10.0) -> list[str]:
+    """Stop the servers our pid files name, and only if the pid still runs that server."""
+    stopped = []
+    for name, module in SERVICES.items():
+        pid_file = root / "run" / "pids" / f"{name}.pid"
+        if not pid_file.exists():
+            continue
+        pid = _pid(pid_file)
+        if alive(pid, module):
+            kill(pid, signal.SIGTERM)
+            deadline = time.monotonic() + wait
+            while alive(pid, module) and time.monotonic() < deadline:
+                time.sleep(0.2)
+            if alive(pid, module):
+                kill(pid, signal.SIGKILL)
+            stopped.append(name)
+        pid_file.unlink()
+    return stopped
+
+
 def _run(action: Callable[[], None]) -> None:
     try:
         action()
@@ -243,5 +344,27 @@ def reset_cmd(profile: str = typer.Option("full", help="Containerlab profile tha
             typer.echo(f"{node}: {n} ops" if n else f"{node}: at baseline")
         typer.echo("confirmed" if any(counts.values()) else "nothing to change")
         typer.echo("cleared sot/services/")
+
+    _run(action)
+
+
+@services_app.command("up")
+def services_up_cmd() -> None:
+    """Start fabric-rw, fabric-ro and probe on 127.0.0.1 (logs in run/logs/)."""
+
+    def action() -> None:
+        started = services_up(Path.cwd())
+        typer.echo(f"started {', '.join(started)}" if started else "all servers already running")
+
+    _run(action)
+
+
+@services_app.command("down")
+def services_down_cmd() -> None:
+    """Stop the servers services up started."""
+
+    def action() -> None:
+        stopped = services_down(Path.cwd())
+        typer.echo(f"stopped {', '.join(stopped)}" if stopped else "no server was running")
 
     _run(action)

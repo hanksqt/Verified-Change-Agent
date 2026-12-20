@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Phase 7: MCP servers
+- fabric-ro (8202), fabric-rw (8201) and probe (8203) on 127.0.0.1, each refusing a token issued for
+  another server (401) or without its scope (403), and any Host but 127.0.0.1 (421).
+- Every tool takes its title and all four hints from `mcp_servers/catalog.py`, and a test checks what
+  `tools/list` sends against it.
+- `apply_change` needs the approval token for the plan hash, works once, and refuses a plan that failed P1
+  or P2 or was edited after it was hashed. Every write is commit confirmed.
+- `make secrets` also writes `.secrets/mcp_tokens.json`; `make services-up` and `services-down` start and
+  stop the servers.
+
 ### Phase 6: Verification engine and probes
 - `checks/policy.py` is P1: the intent against the SoT and what the leaves really hold, with reason codes.
 - `checks/snapshot.py` saves the fabric before a change (sessions, IMET, MAC and route counts, a config hash

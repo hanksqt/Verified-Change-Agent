@@ -2,6 +2,13 @@
 
 What was tried on a live SR Linux 26.7.2 node, and what came of it. Newest first.
 
+## Phase 7 (December 19, 2026)
+
+- At baseline, with no service, `ping -i 0.1 -O -W 1 -w 2` from h1 to h2 reports 6 packets transmitted
+  and 0 received: h1 never resolves h2, so ARP holds most packets back.
+- `plan_change` for web as `vca-rw` (JSON-RPC validate and diff on leaf1 and leaf2) leaves nothing pending:
+  `pending_commits` was empty on all five switches afterwards.
+
 ## Phase 6 (December 19, 2026)
 
 - A cancelled commit-confirmed change stays in `/system/configuration/commit` with status `failed` and its

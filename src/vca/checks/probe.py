@@ -10,6 +10,7 @@ import subprocess
 from dataclasses import dataclass
 
 COUNTS = re.compile(r"(\d+) packets transmitted, (\d+) (?:packets )?received")
+MAX_CONTINUOUS = 600  # seconds, Section 3.12
 
 
 class ProbeError(ValueError):
@@ -60,15 +61,26 @@ class Prober:
         """One 1472-byte ping with don't-fragment: 1500 bytes on the wire."""
         return self._ping(host, target, ["-c", "1", "-W", "1", "-M", "do", "-s", "1472"], 10)
 
+    def continuous_argv(self, host: str, target: str, seconds: int) -> list[str]:
+        """Ten pings a second for `seconds` (Section 3.12); -O prints each unanswered one, so a
+        reader can count loss while it runs."""
+        if type(seconds) is not int or not 1 <= seconds <= MAX_CONTINUOUS:
+            raise ProbeError(f"a continuous ping runs for 1 to {MAX_CONTINUOUS} whole seconds")
+        return self._argv(host, target, ["-i", "0.1", "-O", "-W", "1", "-w", str(seconds)])
+
     def continuous_ping(self, host: str, target: str, seconds: int) -> PingResult:
-        """Five pings a second for `seconds`, to count loss during a drain."""
-        if type(seconds) is not int or not 1 <= seconds <= 300:
-            raise ProbeError("a continuous ping runs for 1 to 300 whole seconds")
-        return self._ping(host, target, ["-i", "0.2", "-W", "1", "-w", str(seconds)], seconds + 15)
+        argv = self.continuous_argv(host, target, seconds)
+        return self._counted(host, argv, seconds + 15)
+
+    def _argv(self, host: str, target: str, options: list[str]) -> list[str]:
+        ip = self.check(host, target)
+        return ["docker", "exec", f"clab-{self.lab}-{host}", "ping", *options, ip]
 
     def _ping(self, host: str, target: str, options: list[str], timeout: int) -> PingResult:
-        ip = self.check(host, target)
-        argv = ["docker", "exec", f"clab-{self.lab}-{host}", "ping", *options, ip]
+        return self._counted(host, self._argv(host, target, options), timeout)
+
+    def _counted(self, host: str, argv: list[str], timeout: int) -> PingResult:
+        ip = argv[-1]
         try:
             done = self.run(argv, capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:

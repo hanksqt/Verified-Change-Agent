@@ -42,7 +42,7 @@ def test_the_allow_list_is_the_lab_hosts_and_the_addresses_in_fabric_yaml():
         ("ping_large", ("h1", "10.100.0.12"), "large-ok",
          ["ping", "-c", "1", "-W", "1", "-M", "do", "-s", "1472", "10.100.0.12"], (1, 1)),
         ("continuous_ping", ("h1", "10.100.0.12", 2), "continuous",
-         ["ping", "-i", "0.2", "-W", "1", "-w", "2", "10.100.0.12"], (10, 10)),
+         ["ping", "-i", "0.1", "-O", "-W", "1", "-w", "2", "10.100.0.12"], (10, 10)),
     ],
 )  # fmt: skip
 def test_each_probe_runs_exactly_this_command_and_counts_replies(
@@ -71,10 +71,10 @@ def test_a_host_or_target_outside_the_allow_list_is_refused_before_anything_runs
     assert run.argv == []
 
 
-@pytest.mark.parametrize("seconds", [0, 301, 2.5])
-def test_a_continuous_ping_takes_1_to_300_whole_seconds(seconds):
+@pytest.mark.parametrize("seconds", [0, 601, 2.5, True])
+def test_a_continuous_ping_takes_1_to_600_whole_seconds(seconds):  # Section 3.12
     run = recorded("continuous")
-    with pytest.raises(ProbeError, match="1 to 300"):
+    with pytest.raises(ProbeError, match="1 to 600"):
         Prober(FABRIC, run).continuous_ping("h1", "10.100.0.12", seconds)
     assert run.argv == []
 
@@ -91,3 +91,13 @@ def test_a_ping_that_hangs_is_an_error_not_a_crash():
 
     with pytest.raises(ProbeError, match="ping from h1 to 10.100.0.12 timed out after 15 s"):
         Prober(FABRIC, run=hang).ping("h1", "10.100.0.12")
+
+
+def test_the_continuous_argv_is_checked_before_it_is_built():
+    prober = Prober(FABRIC, recorded("continuous"))
+    assert prober.continuous_argv("h1", "10.100.0.12", 600) == [
+        "docker", "exec", "clab-vca-h1", "ping", "-i", "0.1", "-O", "-W", "1", "-w", "600",
+        "10.100.0.12",
+    ]  # fmt: skip
+    with pytest.raises(ProbeError, match="not in the probe allow-list"):
+        prober.continuous_argv("h1", "10.0.0.1", 5)

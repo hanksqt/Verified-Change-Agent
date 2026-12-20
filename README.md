@@ -70,6 +70,10 @@ change agent (Phase 8) will cancel a change on any failed post-check.
 `vca verify pre <intent.yaml>` and `vca verify post <intent.yaml> --baseline <snapshot>` run them on the lab
 and print one line per check.
 
+Agents reach the fabric only through three MCP servers on 127.0.0.1: fabric-ro (8202) reads as `vca-ro`,
+fabric-rw (8201) plans and applies as `vca-rw`, and probe (8203) pings between lab hosts. Each one takes
+only its own bearer token from `.secrets/mcp_tokens.json`. `make services-up` starts them.
+
 ## Results
 
 Not built yet (Phase 11).
