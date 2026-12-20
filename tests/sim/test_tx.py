@@ -7,6 +7,7 @@ import uuid
 import pytest
 
 from vca.device import tx
+from vca.device.lock import FabricLock, LockedError
 
 DESC = "/interface[name=ethernet-1/2]/description"
 BAD_VNI = {
@@ -114,7 +115,7 @@ def test_the_lock_refuses_a_second_transaction_until_the_first_ends(sim, tmp_pat
     first = new_tx(sim, tmp_path, describe(leaf1="one"))
     first.apply()
     second = new_tx(sim, tmp_path, describe(leaf2="two"))
-    with pytest.raises(tx.LockedError, match=first.change_id):
+    with pytest.raises(LockedError, match=first.change_id):
         second.apply()
     assert description(sim, "leaf2") == []
     first.cancel_all()
@@ -163,11 +164,11 @@ def test_a_failed_first_confirm_cancels_the_rest_and_rolls_back(sim, tmp_path):
 
 
 def test_the_lock_names_its_holder_and_only_the_holder_releases_it(tmp_path):
-    lock = tx.FabricLock(lock_file(tmp_path))
+    lock = FabricLock(lock_file(tmp_path))
     lock.acquire("change-a")
-    with pytest.raises(tx.LockedError, match="change-a"):
-        tx.FabricLock(lock_file(tmp_path)).acquire("change-b")
-    tx.FabricLock(lock_file(tmp_path)).release()  # not the holder: no effect
+    with pytest.raises(LockedError, match="change-a"):
+        FabricLock(lock_file(tmp_path)).acquire("change-b")
+    FabricLock(lock_file(tmp_path)).release()  # not the holder: no effect
     assert lock_file(tmp_path).exists()
     lock.release()
     assert not lock_file(tmp_path).exists()
@@ -177,11 +178,11 @@ def test_a_dead_holder_is_stale_and_a_live_one_is_not(tmp_path):
     path = lock_file(tmp_path)
     path.parent.mkdir(parents=True)
     path.write_text(json.dumps({"pid": 2**22 + 1, "change_id": "gone"}))
-    assert tx.FabricLock(path).clear_stale() is True
+    assert FabricLock(path).clear_stale() is True
     assert not path.exists()
-    live = tx.FabricLock(path)
+    live = FabricLock(path)
     live.acquire("here")
-    assert tx.FabricLock(path).clear_stale() is False
+    assert FabricLock(path).clear_stale() is False
     assert path.exists()
     live.release()
 

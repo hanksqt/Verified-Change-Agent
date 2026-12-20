@@ -22,7 +22,7 @@ from vca.render.baseline import host_ports, render_startup
 
 if TYPE_CHECKING:
     from vca.changeset import Op
-    from vca.device import tx
+    from vca.device import gnmi, tx
 
 # What reset reads on every switch. A checkpoint revert is refused for vca-rw (/system is read
 # only), so reset undoes, as one confirmed change, everything services, drains and the corpus
@@ -35,7 +35,9 @@ HOST_PORT = {"admin-state": "enable", "vlan-tagging": True}
 KEEP = ("default", "mgmt")  # hard rule 6: never touch mgmt
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
-services_app = typer.Typer(no_args_is_help=True, help="The three MCP servers, in the background.")
+services_app = typer.Typer(
+    no_args_is_help=True, help="The MCP servers and the verifier, in the background."
+)
 app.add_typer(services_app, name="services")
 
 ALPHABET = string.ascii_letters + string.digits
@@ -129,7 +131,7 @@ def reset_reads(fabric: dict, node: str) -> list[str]:
     return [NI, VXLAN, IRB, GROUPS] + [f"/interface[name={p}]" for p in host_ports(fabric, node)]
 
 
-def reset_ops(fabric: dict, node: str, snapshot: tx.Snapshot) -> list[Op]:
+def reset_ops(fabric: dict, node: str, snapshot: gnmi.Snapshot) -> list[Op]:
     """The ops that take one switch back to the baseline; none when it is already there."""
     # Device modules need `make protos`; vca-lab secrets and startup run before it.
     from vca.changeset import Op
@@ -170,7 +172,7 @@ def reset(root: Path, connect: tx.Connect | None = None, profile: str = "full") 
     vca-rw, check it, confirm it, then clear sot/services/. Returns the op count per switch."""
     from vca.changeset import ChangeSet
     from vca.cli.vca_dev import gnmi_client
-    from vca.device import tx
+    from vca.device import lock, tx
     from vca.device.gnmi import DeviceError
 
     root = Path(root)
@@ -193,7 +195,7 @@ def reset(root: Path, connect: tx.Connect | None = None, profile: str = "full") 
 
     try:
         tx.reconcile(run_dir, connect)  # settles a crashed change and clears a stale lock
-        held = tx.FabricLock(run_dir / "locks" / "fabric.lock").holder()
+        held = lock.FabricLock(run_dir / "locks" / "fabric.lock").holder()
         if held:
             raise LabError(f"change {held.get('change_id')} holds the fabric lock; reset refused")
         ops = plan()
@@ -211,7 +213,7 @@ def reset(root: Path, connect: tx.Connect | None = None, profile: str = "full") 
                 paths = ", ".join(f"{o.device} {o.path}" for o in left)
                 raise LabError(f"still off the baseline after the change, cancelled: {paths}")
             transaction.confirm_all()
-    except (DeviceError, tx.TxError, tx.LockedError, OSError, ValueError) as e:
+    except (DeviceError, tx.TxError, lock.LockedError, OSError, ValueError) as e:
         raise LabError(f"reset failed: {e}") from None
     for path in (root / "sot" / "services").glob("*.yaml"):
         path.unlink()
@@ -221,10 +223,12 @@ def reset(root: Path, connect: tx.Connect | None = None, profile: str = "full") 
     return counts
 
 
+# Name -> (module, port), started in this order: the verifier needs fabric-ro and probe.
 SERVICES = {
-    "fabric-rw": "vca.mcp_servers.fabric_rw",
-    "fabric-ro": "vca.mcp_servers.fabric_ro",
-    "probe": "vca.mcp_servers.probe",
+    "fabric-rw": ("vca.mcp_servers.fabric_rw", SERVERS["fabric-rw"][0]),
+    "fabric-ro": ("vca.mcp_servers.fabric_ro", SERVERS["fabric-ro"][0]),
+    "probe": ("vca.mcp_servers.probe", SERVERS["probe"][0]),
+    "verifier": ("vca.agents.verifier.app", 8302),  # Section 3.13
 }
 
 
@@ -253,18 +257,17 @@ def _pid(path: Path) -> int:
 
 def services_up(root: Path, spawn=subprocess.Popen, alive=process_runs, ready=_listening,
                 wait: float = 15.0) -> list[str]:  # fmt: skip
-    """Start each MCP server that is not running, in its own session, logging to run/logs/."""
+    """Start each service that is not running, in its own session, logging to run/logs/."""
     if not (root / ".secrets" / "mcp_tokens.json").exists():
         raise LabError("no .secrets/mcp_tokens.json: run make secrets first")
     pids, logs = root / "run" / "pids", root / "run" / "logs"
     pids.mkdir(parents=True, exist_ok=True)
     logs.mkdir(parents=True, exist_ok=True)
     started = []
-    for name, module in SERVICES.items():
+    for name, (module, port) in SERVICES.items():
         pid_file = pids / f"{name}.pid"
         if alive(_pid(pid_file), module):
             continue
-        port = SERVERS[name][0]
         if ready(port):  # clients would hand their bearer tokens to whatever listens there
             raise LabError(f"{name} was not started: 127.0.0.1:{port} is in use by another process")
         with (logs / f"{name}.log").open("a") as log:
@@ -284,7 +287,7 @@ def services_up(root: Path, spawn=subprocess.Popen, alive=process_runs, ready=_l
 def services_down(root: Path, alive=process_runs, kill=os.kill, wait: float = 10.0) -> list[str]:
     """Stop the servers our pid files name, and only if the pid still runs that server."""
     stopped = []
-    for name, module in SERVICES.items():
+    for name, (module, _port) in SERVICES.items():
         pid_file = root / "run" / "pids" / f"{name}.pid"
         if not pid_file.exists():
             continue
@@ -350,7 +353,7 @@ def reset_cmd(profile: str = typer.Option("full", help="Containerlab profile tha
 
 @services_app.command("up")
 def services_up_cmd() -> None:
-    """Start fabric-rw, fabric-ro and probe on 127.0.0.1 (logs in run/logs/)."""
+    """Start fabric-rw, fabric-ro, probe and the verifier on 127.0.0.1 (logs in run/logs/)."""
 
     def action() -> None:
         started = services_up(Path.cwd())

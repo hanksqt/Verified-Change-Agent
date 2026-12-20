@@ -232,3 +232,18 @@ class GnmiClient:
                 raise error_from(self.target, "Subscribe", e) from None
         finally:
             stop.set()
+
+
+Snapshot = dict[str, list]  # op path -> [[path, value], ...] as read from the device
+
+
+def read_config(client: GnmiClient, paths: list[str]) -> Snapshot:
+    """Running config at each concrete path; a path the device does not have reads as []."""
+    snapshot = {}
+    for path in paths:
+        try:
+            updates = client.get([path], type="CONFIG")
+        except NotFoundError:
+            updates = []
+        snapshot[path] = [[p, v] for p, v in updates]
+    return snapshot

@@ -228,3 +228,18 @@ def test_a_run_whose_output_cannot_be_read_still_finishes(lab, monkeypatch):
         assert time.monotonic() < deadline, "the run never finished"
         time.sleep(0.01)
     assert "did not run" in result.content[0].text
+
+
+def test_a_large_ping_sends_one_1472_byte_packet_with_dont_fragment(monkeypatch):
+    ran = []
+
+    def fake(argv, **kw):
+        ran.append(argv)
+        return subprocess.CompletedProcess(argv, 0, (PINGS / "large-ok.txt").read_text(), "")
+
+    monkeypatch.setattr(probe, "_run", fake)
+    monkeypatch.chdir(REPO)
+    assert ok("ping", host="h1", target="10.100.0.12", large=True) == {
+        "host": "h1", "target": "10.100.0.12", "sent": 1, "received": 1, "ok": True,
+    }  # fmt: skip
+    assert ran[0][-10:] == ["ping", "-c", "1", "-W", "1", "-M", "do", "-s", "1472", "10.100.0.12"]

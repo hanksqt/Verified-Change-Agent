@@ -7,7 +7,7 @@ import pytest
 import yaml
 from mcp import Client
 
-from vca import intent, sot
+from vca import intent, plans, sot
 from vca.device.values import Entry
 from vca.mcp_servers import fabric_common, fabric_ro
 from vca.render import services
@@ -106,7 +106,7 @@ def test_evpn_service_status_gives_c3_and_c5_inputs(lab):
 def _save_plan(base, name="web-create"):
     wanted = intent.parse_intent(yaml.safe_load((INTENTS / f"{name}.yaml").read_text()))
     cs = services.render(wanted, sot.load(base))
-    plan = fabric_common.Plan(
+    plan = plans.Plan(
         change_id=CHANGE, intent=wanted.model_dump(mode="json"), ops=cs.as_dicts(),
         plan_hash="9f2c", p1={}, p2={}, diffs={},
     )  # fmt: skip

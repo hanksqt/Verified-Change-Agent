@@ -8,14 +8,15 @@ reconciliation compares against after a crash.
 """
 
 import json
-import os
 from collections.abc import Callable, Iterable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Protocol
 
 from vca.device import gnmi
+from vca.device.gnmi import Snapshot
 from vca.device.jsonrpc import JsonRpcClient, JsonRpcError
+from vca.device.lock import FabricLock
 from vca.device.values import entries
 from vca.intent import check_change_id
 
@@ -24,11 +25,6 @@ MAX_EXTEND_SECONDS = 300
 COMMITS = "/system/configuration/commit[id=*]"
 
 Op = tuple[str, str, object]
-Snapshot = dict[str, list]  # op path -> [[path, value], ...] as read from the device
-
-
-class LockedError(Exception):
-    pass
 
 
 class TxError(Exception):
@@ -67,14 +63,7 @@ class GnmiDevice:
         self.client.close()
 
     def read(self, paths: list[str]) -> Snapshot:
-        snapshot = {}
-        for path in paths:
-            try:
-                updates = self.client.get([path], type="CONFIG")
-            except gnmi.NotFoundError:
-                updates = []
-            snapshot[path] = [[p, v] for p, v in updates]
-        return snapshot
+        return gnmi.read_config(self.client, paths)
 
     def start(self, ops: list[Op], change_id: str, seconds: int) -> None:
         self.client.set(ops, gnmi.commit_start(change_id, seconds))
@@ -156,60 +145,6 @@ def _write_json(path: Path, data: object) -> None:
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
     tmp.replace(path)
-
-
-class FabricLock:
-    """One change at a time (Section 3.13). The file holds the holder's PID and change id."""
-
-    def __init__(self, path: Path):
-        self.path = path
-        self.held: str | None = None  # the change id this object locked with
-
-    def holder(self) -> dict | None:
-        try:
-            return json.loads(self.path.read_text())
-        except FileNotFoundError:
-            return None
-        except ValueError:
-            return {"pid": None, "change_id": "unreadable lock file"}
-
-    def acquire(self, change_id: str) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        except FileExistsError:
-            held = self.holder() or {}
-            raise LockedError(
-                f"fabric locked by change {held.get('change_id')} (pid {held.get('pid')})"
-            ) from None
-        with os.fdopen(fd, "w") as f:
-            json.dump({"pid": os.getpid(), "change_id": change_id, "since": _now()}, f)
-        self.held = change_id
-
-    def release(self) -> None:
-        """Remove the lock only if this object took it, in this process."""
-        held = self.holder()
-        mine = {"pid": os.getpid(), "change_id": self.held}
-        if self.held and held and {k: held.get(k) for k in mine} == mine:
-            self.path.unlink(missing_ok=True)
-        self.held = None
-
-    def clear_stale(self) -> bool:
-        """Remove the lock if its process is gone. Returns True when it removed one."""
-        held = self.holder()
-        if held is None:
-            return False
-        pid = held.get("pid")
-        if isinstance(pid, int) and pid > 0:
-            try:
-                os.kill(pid, 0)
-                return False
-            except PermissionError:
-                return False  # alive, owned by another user
-            except ProcessLookupError:
-                pass
-        self.path.unlink(missing_ok=True)
-        return True
 
 
 def _group(ops: Iterable[Mapping]) -> dict[str, list[Op]]:

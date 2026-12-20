@@ -6,7 +6,7 @@ import yaml
 
 from vca import intent, sot
 from vca.checks.policy import check_p1
-from vca.device.tx import FabricLock
+from vca.device.lock import FabricLock
 
 REPO = Path(__file__).resolve().parents[2]
 INTENTS = REPO / "tests" / "fixtures" / "intents"

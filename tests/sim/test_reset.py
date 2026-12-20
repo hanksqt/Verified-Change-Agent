@@ -8,6 +8,7 @@ import pytest
 from vca.cli import vca_lab
 from vca.device import tx
 from vca.device.gnmi import GnmiClient
+from vca.device.lock import FabricLock
 from vca.sim.gnmi_server import SimDevice, serve
 
 REPO = Path(__file__).resolve().parents[2]
@@ -101,7 +102,7 @@ def test_a_second_reset_finds_the_baseline_and_writes_nothing(lab):
 
 def test_reset_refuses_while_a_live_change_holds_the_fabric_lock(lab):
     root, devices, connect = lab
-    lock = tx.FabricLock(root / "run" / "locks" / "fabric.lock")
+    lock = FabricLock(root / "run" / "locks" / "fabric.lock")
     lock.acquire("01a2906a-8aeb-712f-b474-947e8536cc83")
     try:
         with pytest.raises(vca_lab.LabError, match="01a2906a-8aeb-712f-b474-947e8536cc83"):

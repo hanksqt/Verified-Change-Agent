@@ -6,8 +6,7 @@ from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict
 
-from vca.device.gnmi import DeviceError, GnmiClient
-from vca.device.tx import GnmiDevice, Snapshot
+from vca.device.gnmi import DeviceError, GnmiClient, Snapshot, read_config
 from vca.device.values import Entry, entries
 from vca.paths import by_name
 
@@ -42,8 +41,8 @@ class GnmiReader:
         return entries(updates, spec.pattern)
 
     def config(self, node: str, paths: list[str]) -> Snapshot:
-        with GnmiDevice(self.connect(node)) as device:
-            return device.read(paths)
+        with self.connect(node) as client:
+            return read_config(client, paths)
 
 
 def safe(check_id: str, check: Callable[[], CheckResult]) -> CheckResult:

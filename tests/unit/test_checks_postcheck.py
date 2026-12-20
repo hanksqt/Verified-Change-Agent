@@ -268,3 +268,30 @@ def test_c7_fails_when_the_baseline_lacks_a_switch_it_checks(recorded):
     assert (
         c7.status == "fail" and "leaf2 is not in the baseline snapshot" in c7.evidence["problems"]
     )
+
+
+class NoConfig:
+    """A reader whose config reads must never happen: C1 gets its differences elsewhere."""
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    def read(self, node, name):
+        return self.inner.read(node, name)
+
+    def config(self, node, paths):
+        raise AssertionError("C1 read the running config itself")
+
+
+def test_c1_takes_its_differences_from_the_caller_when_given(recorded):
+    wanted, clock = load("web-create"), Clock()
+    reader = NoConfig(recorded("services"))
+    lines = ["leaf2 update /interface[name=ethernet-1/1]: not in the running config"]
+    results = postcheck.run_post(
+        wanted, services.render(wanted, BASE), BASE, reader, Prober(),
+        snapshot.take(reader, BASE.fabric, NODES), CHANGE, NODES, clock=clock.now,
+        sleep=clock.sleep, differences=lambda: lines,
+    )  # fmt: skip
+    c1 = results[0]
+    assert (c1.id, c1.status, c1.evidence["problems"]) == ("C1", "fail", lines)
+    assert all(r.status == "pass" for r in results[1:] if r.id != "C6")

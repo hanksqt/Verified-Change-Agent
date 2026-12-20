@@ -5,7 +5,6 @@ Servers run from the repo root (`make services-up`), which holds sot/, run/ and 
 """
 
 import importlib.metadata
-import json
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -14,16 +13,13 @@ import uvicorn
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
-from pydantic import BaseModel, ConfigDict, ValidationError
 from starlette.applications import Starlette
 
-from vca import sot
-from vca.changeset import ChangeSet
+from vca import plans, sot
 from vca.checks.core import GnmiReader
 from vca.cli import vca_dev
 from vca.device.gnmi import DeviceError
 from vca.device.jsonrpc import JsonRpcError
-from vca.intent import check_change_id
 from vca.mcp_servers import SERVERS
 from vca.mcp_servers.auth import AuthError, StaticTokenVerifier, auth_settings, load_tokens
 from vca.paths import PATHS, PathSpec
@@ -113,46 +109,20 @@ def reader(user: str) -> GnmiReader:
     return GnmiReader(lambda node: vca_dev.gnmi_client(root(), node, user))
 
 
-class Plan(BaseModel):
-    """What `plan_change` stores in run/changes/<change_id>/plan.json and the other tools read."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    change_id: str
-    intent: dict
-    ops: list[dict]
-    plan_hash: str
-    p1: dict
-    p2: dict
-    diffs: dict[str, str]
-
-    def changeset(self) -> ChangeSet:
-        return ChangeSet.of(self.ops)
-
-
 def change_dir(base: Path, change_id: str) -> Path:
-    """run/changes/<change_id>; only a canonical UUIDv7 names a folder."""
     try:
-        check_change_id(change_id)
-    except ValueError as e:
+        return plans.change_dir(base, change_id)
+    except plans.PlanError as e:
         raise ToolError(str(e)[:REASON_LIMIT]) from None
-    return base / "run" / "changes" / change_id
 
 
-def save_plan(base: Path, plan: Plan) -> Path:
-    path = change_dir(base, plan.change_id) / "plan.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(plan.model_dump(mode="json"), indent=1, sort_keys=True) + "\n")
-    tmp.replace(path)
-    return path
+def save_plan(base: Path, plan: plans.Plan) -> Path:
+    change_dir(base, plan.change_id)
+    return plans.save(base, plan)
 
 
-def load_plan(base: Path, change_id: str) -> Plan:
-    path = change_dir(base, change_id) / "plan.json"
+def load_plan(base: Path, change_id: str) -> plans.Plan:
     try:
-        return Plan.model_validate_json(path.read_text())
-    except FileNotFoundError:
-        raise ToolError(f"no plan for change {change_id}") from None
-    except ValidationError, ValueError:
-        raise ToolError(f"the plan for change {change_id} is unreadable") from None
+        return plans.load(base, change_id)
+    except plans.PlanError as e:
+        raise ToolError(str(e)[:REASON_LIMIT]) from None

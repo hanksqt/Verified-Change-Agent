@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Phase 8: Verifier agent (A2A)
+- VCA Verifier on 127.0.0.1:8302 (a2a-sdk, JSONRPC 1.0) answers pre-check and post-check requests with one
+  verdict artifact, reading the fabric only through fabric-ro and probe.
+- A pre-check is refused unless its plan hash matches the stored plan and the plan still hashes to it.
+- The verifier never loads the write-side code; a unit test checks that in a fresh interpreter.
+- probe `ping` can send the 1472-byte don't-fragment packet C4 needs; `make services-up` also starts the
+  verifier.
+
 ### Phase 7: MCP servers
 - fabric-ro (8202), fabric-rw (8201) and probe (8203) on 127.0.0.1, each refusing a token issued for
   another server (401) or without its scope (403), and any Host but 127.0.0.1 (421).

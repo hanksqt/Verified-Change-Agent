@@ -12,7 +12,7 @@ from pydantic import ValidationError
 
 from vca import intent
 from vca.checks.core import CheckResult, Reader, safe
-from vca.device.tx import FabricLock
+from vca.device.lock import FabricLock
 from vca.render.baseline import host_ports
 from vca.sot import Sot, switch_roles
 

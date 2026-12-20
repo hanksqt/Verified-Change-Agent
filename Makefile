@@ -6,7 +6,7 @@ GEN := src/vca/device/_gen
 UPSTREAM_IMPORT := import "github.com/openconfig/gnmi/proto/gnmi_ext/gnmi_ext.proto";
 LOCAL_IMPORT := import "vca/device/_gen/gnmi_ext.proto";
 
-.PHONY: sync protos lint test ci secrets startup lab-up lab-up-mini lab-down check-p0 check-p1 check-p2 check-p3 check-p4 check-p5 check-p6 check-p7 services-up services-down
+.PHONY: sync protos lint test ci secrets startup lab-up lab-up-mini lab-down check-p0 check-p1 check-p2 check-p3 check-p4 check-p5 check-p6 check-p7 check-p8 services-up services-down
 
 TOPO := lab/vca.clab.yml
 MINI := lab/vca-mini.clab.yml
@@ -92,6 +92,14 @@ check-p7:
 		tests/unit/test_checks_postcheck.py tests/unit/test_vca_lab.py
 	uv run pytest -m sim tests/sim/test_mcp_tools.py
 	uv run pytest -m lab tests/lab/test_p7_mcp.py
+
+check-p8:
+	uv run pytest -m unit tests/unit/test_read_side.py tests/unit/test_verifier_boundary.py \
+		tests/unit/test_verifier_fabric.py tests/unit/test_verifier_checks.py \
+		tests/unit/test_checks_postcheck.py tests/unit/test_mcp_probe.py \
+		tests/unit/test_mcp_tool_metadata.py tests/unit/test_vca_lab.py
+	uv run pytest -m sim tests/sim/test_verifier.py
+	uv run pytest -m lab tests/lab/test_p8_verifier.py
 
 services-up:
 	uv run vca-lab services up

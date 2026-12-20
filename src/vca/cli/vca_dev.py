@@ -18,7 +18,7 @@ import yaml
 from vca import intent, sot
 from vca.changeset import ChangeSet
 from vca.checks.probe import ProbeError, Prober
-from vca.device import tx
+from vca.device import lock, tx
 from vca.device.gnmi import DeviceError, GnmiClient
 from vca.device.jsonrpc import JsonRpcClient, JsonRpcError
 from vca.device.values import entries
@@ -356,7 +356,7 @@ def apply_raw_cmd(
             root, load_intent(intent_file), _pairs(ping_ok or []), _pairs(ping_fail or []),
             confirm_after_seconds, fault,
         )  # fmt: skip
-    except (ApplyError, ValueError, OSError, DeviceError, tx.TxError, tx.LockedError) as e:
+    except (ApplyError, ValueError, OSError, DeviceError, tx.TxError, lock.LockedError) as e:
         typer.echo(f"vca-dev: {e}", err=True)
         raise typer.Exit(1) from None
     typer.echo(result)

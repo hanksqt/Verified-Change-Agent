@@ -21,10 +21,11 @@ from vca import sot
 from vca.checks.core import GnmiReader
 from vca.checks.policy import check_p1
 from vca.cli import vca_dev
-from vca.device import tx
+from vca.device import lock, tx
 from vca.device.jsonrpc import JsonRpcClient, JsonRpcError
 from vca.mcp_servers import auth, catalog, fabric_common
-from vca.mcp_servers.fabric_common import Plan, device_errors, root
+from vca.mcp_servers.fabric_common import device_errors, root
+from vca.plans import Plan
 from vca.render import services
 
 server, verifier = fabric_common.make_server(
@@ -216,7 +217,7 @@ def apply_change(
                                      ROLLBACK_SECONDS)  # fmt: skip
         try:
             transaction.apply()
-        except tx.LockedError as e:
+        except lock.LockedError as e:
             _move(record, "ROLLED_BACK", str(e))
             raise ToolError(f"nothing applied: {e}"[: fabric_common.REASON_LIMIT]) from None
         except tx.TxError as e:

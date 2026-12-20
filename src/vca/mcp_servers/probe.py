@@ -67,18 +67,25 @@ class PingAnswer(BaseModel):
 
 
 @server.tool(**_tool("ping"))
-def ping(host: Host, target: Target) -> PingAnswer:
-    """Three pings from a lab host; ok means at least 2 replies."""
+def ping(
+    host: Host,
+    target: Target,
+    large: Annotated[
+        bool, Field(description="Send one 1472-byte ping with don't-fragment instead of three.")
+    ] = False,
+) -> PingAnswer:
+    """Three pings from a lab host (ok at 2 replies), or one large one (ok when answered)."""
     if not _PINGS.acquire(blocking=False):
         raise ToolError(f"{MAX_RUNNING} pings are already running")
     try:
-        got = _prober().ping(host, target)
+        prober = _prober()
+        got = prober.ping_large(host, target) if large else prober.ping(host, target)
     except ProbeError as e:
         raise ToolError(str(e)[: fabric_common.REASON_LIMIT]) from None
     finally:
         _PINGS.release()
     return PingAnswer(host=got.host, target=got.target, sent=got.sent, received=got.received,
-                      ok=got.received >= 2)  # fmt: skip
+                      ok=got.received >= (1 if large else 2))  # fmt: skip
 
 
 @dataclass

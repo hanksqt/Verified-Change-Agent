@@ -14,7 +14,6 @@ from typer.testing import CliRunner
 
 from vca import sot
 from vca.cli import vca_lab
-from vca.mcp_servers import SERVERS
 
 REPO = Path(__file__).resolve().parents[2]
 SECRETS = ["srl_vca_rw", "srl_vca_ro", "approval_key", "mcp_tokens.json"]
@@ -179,8 +178,8 @@ class Spawned:
     def __call__(self, argv, **kwargs):
         self.next_pid += 1
         self.calls.append((argv, kwargs))
-        name = next(n for n, m in vca_lab.SERVICES.items() if argv[-1] == m)
-        self.listening.add(SERVERS[name][0])  # it comes up on its own port
+        port = next(p for m, p in vca_lab.SERVICES.values() if argv[-1] == m)
+        self.listening.add(port)  # it comes up on its own port
         return type("P", (), {"pid": self.next_pid, "poll": lambda self: None})()
 
 
@@ -189,7 +188,8 @@ def test_services_up_starts_each_server_once_with_its_log(root):
     spawn = Spawned()
     started = vca_lab.services_up(root, spawn=spawn, alive=lambda pid, module: False,
                                   ready=spawn.listening.__contains__)  # fmt: skip
-    assert started == ["fabric-rw", "fabric-ro", "probe"]
+    assert started == ["fabric-rw", "fabric-ro", "probe", "verifier"]  # MCP servers first
+    assert spawn.calls[3][0] == [sys.executable, "-m", "vca.agents.verifier.app"]
     argv, options = spawn.calls[1]
     assert argv == [sys.executable, "-m", "vca.mcp_servers.fabric_ro"]
     assert options["cwd"] == root and options["start_new_session"] is True
@@ -204,7 +204,7 @@ def test_services_up_leaves_a_running_server_alone(root):
     spawn = Spawned()
     started = vca_lab.services_up(root, spawn=spawn, ready=spawn.listening.__contains__,
                                   alive=lambda pid, module: pid == 777)  # fmt: skip
-    assert started == ["fabric-rw", "fabric-ro"]
+    assert started == ["fabric-rw", "fabric-ro", "verifier"]
     assert (root / "run/pids/probe.pid").read_text() == "777"
 
 
@@ -217,6 +217,16 @@ def test_services_up_refuses_a_port_another_process_holds(root):
         vca_lab.services_up(root, spawn=spawn, alive=lambda pid, module: False,
                             ready=lambda port: port == 8202 or port in spawn.listening)  # fmt: skip
     assert [argv[-1] for argv, _ in spawn.calls] == ["vca.mcp_servers.fabric_rw"]
+
+
+def test_services_up_refuses_the_verifier_port_when_another_process_holds_it(root):
+    vca_lab.ensure_secrets(root)
+    spawn = Spawned()
+    with pytest.raises(
+        vca_lab.LabError, match="verifier was not started: 127.0.0.1:8302 is in use"
+    ):
+        vca_lab.services_up(root, spawn=spawn, alive=lambda pid, module: False,
+                            ready=lambda port: port == 8302 or port in spawn.listening)  # fmt: skip
 
 
 def test_services_up_needs_the_mcp_tokens(root):

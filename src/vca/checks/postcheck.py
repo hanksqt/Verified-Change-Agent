@@ -7,6 +7,7 @@ is `pairs`. Nothing else in this module branches on the intent type.
 import ipaddress
 import itertools
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from vca import intent
@@ -177,11 +178,14 @@ def op_differences(changeset, reader: Reader) -> list[str]:
     return found
 
 
-def check_c1(changeset, reader: Reader) -> CheckResult:
-    """The decision 30 in-code diff: every op of the ChangeSet is what the device runs."""
+def check_c1(
+    changeset, reader: Reader, differences: Callable[[], list[str]] | None = None
+) -> CheckResult:
+    """The decision 30 in-code diff: every op of the ChangeSet is what the device runs. The verifier
+    passes `differences` from fabric-ro `diff_changeset`, which runs the same diff as vca-ro."""
 
     def run() -> CheckResult:
-        problems = op_differences(changeset, reader)
+        problems = differences() if differences else op_differences(changeset, reader)
         ok = f"{len(changeset.ops)} ops match the running config"
         return _result("C1", problems, ok, {"devices": changeset.devices()})
 
@@ -367,6 +371,7 @@ def run_post(
     budget: float = BUDGET,
     clock=time.monotonic,
     sleep=time.sleep,
+    differences: Callable[[], list[str]] | None = None,
 ) -> list[CheckResult]:
     if kind(wanted) not in EXPECT:
         raise PostcheckError(f"no post-check expectations for {kind(wanted)}")
@@ -378,7 +383,7 @@ def run_post(
 
     drained = {wanted.spine} if expect.drained else set()
     results = [
-        polled(lambda: check_c1(changeset, reader)),
+        polled(lambda: check_c1(changeset, reader, differences)),
         polled(lambda: check_c2(reader, sot, nodes, drained)),
         polled(lambda: check_c3(wanted, sot, reader, expect.c3)) if expect.c3 != "skip"
         else _skip("C3", "no L2 VNI in this intent"),

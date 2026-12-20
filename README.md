@@ -74,6 +74,10 @@ Agents reach the fabric only through three MCP servers on 127.0.0.1: fabric-ro (
 fabric-rw (8201) plans and applies as `vca-rw`, and probe (8203) pings between lab hosts. Each one takes
 only its own bearer token from `.secrets/mcp_tokens.json`. `make services-up` starts them.
 
+The verifier agent (`http://127.0.0.1:8302/`, A2A) runs the pre-checks before approval and the post-checks
+after apply. It reads the fabric only through fabric-ro and probe and judges only the stored plan whose
+hash it was given. `make services-up` starts it after the MCP servers.
+
 ## Results
 
 Not built yet (Phase 11).
