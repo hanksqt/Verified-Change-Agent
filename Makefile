@@ -6,7 +6,7 @@ GEN := src/vca/device/_gen
 UPSTREAM_IMPORT := import "github.com/openconfig/gnmi/proto/gnmi_ext/gnmi_ext.proto";
 LOCAL_IMPORT := import "vca/device/_gen/gnmi_ext.proto";
 
-.PHONY: sync protos lint test ci secrets startup lab-up lab-up-mini lab-down check-p0 check-p1 check-p2 check-p3 check-p4 check-p5 check-p6 check-p7 check-p8 check-p9 check-p10 check-p11 corpus services-up services-down e2e corpus-sim
+.PHONY: sync protos lint test ci secrets startup lab-up lab-up-mini lab-down check-p0 check-p1 check-p2 check-p3 check-p4 check-p5 check-p6 check-p7 check-p8 check-p9 check-p10 check-p11 check-p12 corpus services-up services-down e2e corpus-sim
 
 TOPO := lab/vca.clab.yml
 MINI := lab/vca-mini.clab.yml
@@ -147,6 +147,18 @@ check-p6:
 # Section 5 Phase 11: everything CI runs with the lab destroyed, Docker out of reach and no API key in
 # the environment, then the report (docs/decisions.md, row 108). Run make lab-down first, lab-up after.
 NO_DOCKER := unix:///nonexistent.sock
+
+# Section 5, Phase 12: nothing private or generated is tracked, the latest CI run on main passed, and
+# every relative link in README.md and docs/ resolves. .claude/ is added from CLAUDE.md's hard rule 1.
+check-p12:
+	@found=$$(git ls-files | { grep -E '(^|/)CLAUDE\.md$$|^\.claude/|^\.secrets/|^run/|^src/vca/device/_gen/|\.key$$|\.pem$$' || true; } \
+		| { grep -vx 'src/vca/device/_gen/__init__.py' || true; }); \
+	if [ -n "$$found" ]; then echo "check-p12: tracked but must not be:" >&2; echo "$$found" >&2; exit 1; fi
+	@echo "git ls-files: no CLAUDE.md, .claude/, .secrets/, run/, generated stub, *.key or *.pem"
+	@conclusion=$$(gh run list --branch main --limit 1 --json conclusion --jq '.[0].conclusion'); \
+	echo "latest workflow run on main: $${conclusion:-none}"; test "$$conclusion" = success
+	uv run vca-report links
+	uv run pytest -q tests/unit/test_report_docs.py tests/unit/test_report_links.py
 
 check-p11:
 	@if getent hosts clab-vca-leaf1 >/dev/null; then \

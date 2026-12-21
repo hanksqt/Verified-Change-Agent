@@ -393,6 +393,13 @@ def test_vca_show_prints_the_state_hash_and_summary_and_json_prints_the_record(o
     assert shown == records.load(ops, CHANGE).model_dump(mode="json")
 
 
+def test_vca_show_lists_the_states_in_the_order_they_happened(ops):
+    waiting(ops)  # records keep their timestamps sorted by name, not by time
+    lines = [line.split()[-1] for line in invoke("show", CHANGE).output.splitlines()
+             if line.startswith("  ")]  # fmt: skip
+    assert lines == ["RECEIVED", "PLANNING", "PRECHECK", "AWAITING_APPROVAL"]
+
+
 def test_vca_list_prints_one_line_per_change_oldest_first(ops):
     assert invoke("list").output == "no changes yet\n"
     waiting(ops)

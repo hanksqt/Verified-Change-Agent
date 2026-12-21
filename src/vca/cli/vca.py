@@ -320,6 +320,12 @@ def show_cmd(
     if as_json:
         typer.echo(record.model_dump_json(indent=1))
         return
+    for line in show_lines(record):
+        typer.echo(line)
+
+
+def show_lines(record: records.ChangeRecord) -> list[str]:
+    """What `vca show` prints for one change (also drawn in the README's demo image)."""
     lines = [
         ("change", record.change_id),
         ("state", record.state),
@@ -332,11 +338,12 @@ def show_cmd(
         ("explanation", record.explanation),
         ("trace id", record.trace_id),
     ]
-    for name, value in lines:
-        if value:
-            typer.echo(f"{name:<10} {value}")
-    for state, when in record.timestamps.items():
-        typer.echo(f"  {when}  {state}")
+    found = [f"{name:<10} {value}" for name, value in lines if value]
+    # One UTC ISO format for every stamp, so string order is time order. Two moves in the same
+    # millisecond fall back on State's order: every allowed move goes to a later member.
+    order = list(State)
+    timeline = sorted(record.timestamps.items(), key=lambda i: (str(i[1]), order.index(i[0])))
+    return found + [f"  {when}  {state}" for state, when in timeline]
 
 
 @app.command("list")

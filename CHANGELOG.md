@@ -1,6 +1,19 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 (2026-12-20)
+
+### Phase 12: Docs and release
+- `README.md` follows Section 7.2: summary, demo image, architecture and lifecycle diagrams, topology,
+  checks, the MCP tool table, results, quick start, design decisions, limits and related work.
+- `docs/architecture.md` (components, lifecycle, states, MCP tools, A2A contracts), `docs/runbook.md`
+  (start, stop, reset, the simulator, logs, NEEDS_ATTENTION, after a WSL restart) and `docs/demo.md`
+  (D1 to D10).
+- `vca-report docs` writes the MCP tool table from `catalog.py` and the state diagram from
+  `statemachine.py` into the docs; a test fails if they fall behind. Generated blocks use named markers.
+- `vca-report build` also fills the README's results block. `vca-report image` draws
+  `docs/img/demo.svg` from a lab run's records. `vca-report links` checks every relative link.
+- `vca show` lists a change's states in the order they happened. It used to sort them by name.
+- `make check-p12`. Version 1.0.0.
 
 ### Phase 11: Simulator, CI end-to-end and report
 - `vca-sim up` and `vca-sim down` run a simulated fabric in one process: five switches with gNMI

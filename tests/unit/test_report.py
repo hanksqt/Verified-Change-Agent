@@ -1,4 +1,4 @@
-"""vca-report build, from a recorded lab run (tests/fixtures/corpus-run: S03, S12 and metrics.json
+"""vca-report build, from a recorded lab run (tests/fixtures/corpus-run: S01, S03, S12, metrics.json
 of the Phase 10 run that scored 16 of 16, with the backend the runner now records)."""
 
 import json
@@ -12,7 +12,7 @@ from vca.report import build
 
 REPO = Path(__file__).resolve().parents[2]
 RECORDED = REPO / "tests" / "fixtures" / "corpus-run"
-START, END = build.START, build.END
+START, END = build.markers("results")
 
 
 @pytest.fixture
@@ -170,3 +170,70 @@ def test_changes_the_claude_brain_planned_are_counted_by_final_state(root):
     )
     build.build(root, [recorded_run(root, "20261220T210755Z")])
     assert "| RECEIVED | 1 |" in section(root)
+
+
+def readme_block(root: Path) -> str:
+    start, end = build.markers("results")
+    text = (root / "README.md").read_text()
+    return text[text.index(start) : text.index(end)]
+
+
+def test_the_readme_gets_the_matrix_median_timings_drain_and_versions_only(root):
+    start, end = build.markers("results")
+    (root / "README.md").write_text(f"# VCA\n\n## Results\n\n{start}\n{end}\n\n## Quick start\n")
+    build.build(root, [recorded_run(root, "20261220T210755Z")])
+    text = readme_block(root)
+    assert "| S03 | Create web | CONFIRMED | PASS |" in text
+    assert "| lab 20261220T210755Z | 0.9 | 6.7 | 18.9 | 0.2 |" in text  # medians of S03..S08
+    assert "| lab 20261220T210755Z | 1239 | 1239 | 0 | 0.00 % |" in text
+    assert "| a2a-sdk | 1.4.1 |" in text
+    assert "| S03 | 1.537 |" not in text and "Claude" not in text and "## Corpus" not in text
+    readme = (root / "README.md").read_text()
+    assert readme.startswith("# VCA\n\n## Results\n\n") and readme.endswith(
+        end + "\n\n## Quick start\n"
+    )
+
+
+def test_a_readme_without_the_results_markers_is_left_alone(root):
+    (root / "README.md").write_text("# VCA\n")
+    build.build(root, [recorded_run(root, "20261220T210755Z")])
+    assert (root / "README.md").read_text() == "# VCA\n"
+
+
+def test_the_demo_image_shows_the_confirmed_change_beside_the_rolled_back_one(root):
+    run = recorded_run(root, "20261220T210755Z")
+    svg = build.image(root, run).read_text()
+    assert "01a2954b-a410-7416-bc6a-39b58882a446" in svg and "CONFIRMED" in svg  # S03, as D1
+    assert "01a29548-79d5-762a-98d6-f657448d2e79" in svg and "ROLLED_BACK" in svg  # S01, as D3
+    assert "IMET" in svg  # the reason C3 gave
+    assert not re.search(r"url\((?!#)", svg) and "@font-face" not in svg  # url(#id) is in-file
+    assert re.findall(r"https?://[^\s\"<>]+", svg) == ["http://www.w3.org/2000/svg"] * len(
+        re.findall(r"https?://", svg)
+    )
+    assert build.image(root, run).read_text() == svg  # the same run draws the same image
+
+
+def test_the_image_needs_a_run_that_holds_both_scenarios(root):
+    run = recorded_run(root, "20261220T210755Z")
+    (run / "S01.json").unlink()
+    with pytest.raises(build.ReportError, match="S01"):
+        build.image(root, run)
+
+
+def test_a_block_whose_end_marker_was_deleted_is_refused_not_spliced_twice():
+    start, _ = build.markers("tools")
+    doc = f"# R\n\n{start}\n| old |\n\n## Quick start\n\nKeep this.\n"
+    with pytest.raises(build.ReportError, match="tools"):
+        build.splice(doc, "tools", "| new |")
+
+
+def test_vca_report_build_says_when_it_rewrote_the_readme(root, monkeypatch):
+    from typer.testing import CliRunner
+
+    run = recorded_run(root, "20261220T210755Z")
+    monkeypatch.chdir(root)
+    said = CliRunner().invoke(build.app, ["build", "--run", str(run)]).output
+    assert said == "wrote docs/results.md and run/report/index.html\n"
+    (root / "README.md").write_text(f"# VCA\n\n{START}\n{END}\n")
+    said = CliRunner().invoke(build.app, ["build", "--run", str(run)]).output
+    assert said == "wrote docs/results.md, README.md and run/report/index.html\n"

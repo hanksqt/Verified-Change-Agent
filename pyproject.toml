@@ -1,6 +1,6 @@
 [project]
 name = "verified-change-agent"
-version = "0.1.0"
+version = "1.0.0"
 description = "An AI change agent for an SR Linux EVPN-VXLAN fabric that proves every change before and after, and rolls back on its own."
 readme = "README.md"
 license = "MIT"
