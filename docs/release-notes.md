@@ -12,7 +12,7 @@ afterwards.
   (C1 to C7), with read-only credentials.
 - A person approves the exact plan by its hash. Every write is gNMI Commit Confirmed with a 120 s
   window, so a switch undoes the change by itself if nothing confirms it.
-- Three MCP servers hold the switch credentials, and every tool carries a title and all four hints.
+- Three MCP servers hold the switch credentials, and every tool has a title and all four hints.
   The two agents talk A2A.
 
 ## Results
@@ -35,7 +35,7 @@ demos.
 ## Limits
 
 SR Linux 26.7.2 only, static bearer tokens on 127.0.0.1, one change applied at a time, and the WAN
-link intent is not built. The simulator proves the workflow but not EVPN. The
+link intent is not built. The simulator's EVPN is a model, so only the lab runs show forwarding. The
 [README](https://github.com/hanksqt/Verified-Change-Agent/blob/v1.0.0/README.md#limits) lists them
 all, and
 [CHANGELOG.md](https://github.com/hanksqt/Verified-Change-Agent/blob/v1.0.0/CHANGELOG.md) lists
